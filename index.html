@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Quiz - Ứng Dụng Học Tập Lớp 7</title>
+    <!-- Favicon - Biểu tượng tab trình duyệt -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' style='stop-color:%234f46e5'/><stop offset='100%25' style='stop-color:%2306b6d4'/></linearGradient></defs><rect width='100' height='100' rx='20' fill='url(%23bg)'/><text y='68' x='50' font-size='55' text-anchor='middle' fill='white'>📚</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ==================== MENU CHÍNH ==================== -->
+    <section id="main-menu" class="screen active">
+        <div class="container">
+            <!-- Logo và tiêu đề -->
+            <div class="logo-section">
+                <div class="logo">📚</div>
+                <h1 class="title">Học Tập Vui Vẻ</h1>
+                <p class="subtitle">Ứng dụng học tập dành cho học sinh lớp 7</p>
+            </div>
+
+            <!-- Chọn chế độ -->
+            <div class="mode-selection">
+                <div class="mode-cards">
+                    <!-- Flashcard Mode -->
+                    <button class="mode-card" id="flashcard-mode-btn">
+                        <div class="mode-header flashcard-header">
+                            <div class="mode-icon-wrapper">
+                                <span class="mode-icon">📖</span>
+                            </div>
+                            <h2>Flashcard</h2>
+                            <p>Ôn tập với thẻ ghi nhớ</p>
+                        </div>
+                        <div class="mode-body">
+                            <div class="mode-tags">
+                                <span class="tag blue">Lịch sử & Địa lý</span>
+                                <span class="tag green">KHTN</span>
+                                <span class="tag purple">GDCD</span>
+                                <span class="tag red">Ngữ văn</span>
+                            </div>
+                            <ul class="mode-features">
+                                <li>Lật thẻ để học</li>
+                                <li>Theo dõi tiến độ</li>
+                                <li>120+ thẻ ghi nhớ</li>
+                            </ul>
+                            <div class="mode-action">Bắt đầu học →</div>
+                        </div>
+                    </button>
+
+                    <!-- Quiz Mode -->
+                    <button class="mode-card" id="quiz-mode-btn">
+                        <div class="mode-header quiz-header">
+                            <div class="mode-icon-wrapper">
+                                <span class="mode-icon">🎮</span>
+                            </div>
+                            <h2>Smart Quiz</h2>
+                            <p>Trò chơi đố vui theo đội</p>
+                        </div>
+                        <div class="mode-body">
+                            <div class="mode-tags">
+                                <span class="tag blue">Toán học</span>
+                                <span class="tag green">KHTN</span>
+                                <span class="tag purple">Tiếng Anh</span>
+                                <span class="tag orange">Lịch sử</span>
+                            </div>
+                            <ul class="mode-features">
+                                <li>Chơi theo đội (2-4 đội)</li>
+                                <li>Power-ups đặc biệt</li>
+                                <li>Bảng xếp hạng</li>
+                            </ul>
+                            <div class="mode-action">Chơi ngay →</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="menu-footer">
+                <p>Phiên bản 2.0 - Dành cho học sinh lớp 7</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TRANG CHỦ QUIZ ==================== -->
+    <section id="home-screen" class="screen">
+        <div class="container">
+            <!-- Logo và tiêu đề -->
+            <div class="logo-section">
+                <div class="logo">🎯</div>
+                <h1 class="title">Smart Quiz</h1>
+                <p class="subtitle">Cuộc Thi STEM - Lớp 7</p>
+            </div>
+
+            <!-- Chọn môn học -->
+            <div class="subject-selection">
+                <h2>📚 Chọn Môn Học</h2>
+                <div class="subject-grid">
+                    <button class="subject-btn" data-subject="math">
+                        <span class="subject-icon">🔢</span>
+                        <span class="subject-name">Toán Học</span>
+                    </button>
+                    <button class="subject-btn" data-subject="science">
+                        <span class="subject-icon">🔬</span>
+                        <span class="subject-name">Khoa Học Tự Nhiên</span>
+                    </button>
+                    <button class="subject-btn" data-subject="english">
+                        <span class="subject-icon">🌍</span>
+                        <span class="subject-name">Tiếng Anh</span>
+                    </button>
+                    <button class="subject-btn" data-subject="history">
+                        <span class="subject-icon">📜</span>
+                        <span class="subject-name">Lịch Sử & Địa Lý</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chọn số đội chơi -->
+            <div class="team-selection">
+                <h2>👥 Chọn Số Đội Chơi</h2>
+                <div class="team-buttons">
+                    <button class="team-btn" data-teams="2">2 Đội</button>
+                    <button class="team-btn active" data-teams="3">3 Đội</button>
+                    <button class="team-btn" data-teams="4">4 Đội</button>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu và quay lại -->
+            <div class="quiz-actions">
+                <button id="start-game-btn" class="start-btn" disabled>
+                    🚀 Bắt Đầu Trò Chơi
+                </button>
+                <button id="back-to-menu-btn" class="secondary-btn">
+                    ← Quay Lại Menu
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TRANG CHƠI GAME ==================== -->
+    <section id="game-screen" class="screen">
+        <div class="game-container">
+            <!-- Header: Thông tin game -->
+            <header class="game-header">
+                <div class="current-subject">
+                    <span id="subject-icon">🔢</span>
+                    <span id="subject-name">Toán Học</span>
+                </div>
+                <div class="current-team">
+                    Lượt của: <span id="current-team-name">Đội 1</span>
+                </div>
+                <button id="back-home-btn" class="back-btn">🏠 Về Trang Chủ</button>
+            </header>
+
+            <!-- Bảng điểm các đội -->
+            <div class="scoreboard">
+                <h3>🏆 Bảng Điểm</h3>
+                <div id="team-scores" class="team-scores">
+                    <!-- Điểm các đội sẽ được render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Lưới các ô số (Baamboozle style) -->
+            <div class="game-board">
+                <div id="tiles-grid" class="tiles-grid">
+                    <!-- Các ô số sẽ được render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Nút kết thúc game -->
+            <button id="end-game-btn" class="end-btn">🏁 Kết Thúc Trận Đấu</button>
+        </div>
+    </section>
+
+    <!-- ==================== MODAL CÂU HỎI ==================== -->
+    <div id="question-modal" class="modal">
+        <div class="modal-content">
+            <!-- Header modal -->
+            <div class="modal-header">
+                <span id="question-number">Câu hỏi #1</span>
+                <span id="question-points">+10 điểm</span>
+            </div>
+
+            <!-- Nội dung câu hỏi -->
+            <div class="question-content">
+                <p id="question-text">Đây là nội dung câu hỏi?</p>
+            </div>
+
+            <!-- 4 đáp án A, B, C, D -->
+            <div id="answers-grid" class="answers-grid">
+                <button class="answer-btn" data-answer="A">
+                    <span class="answer-label">A</span>
+                    <span class="answer-text">Đáp án A</span>
+                </button>
+                <button class="answer-btn" data-answer="B">
+                    <span class="answer-label">B</span>
+                    <span class="answer-text">Đáp án B</span>
+                </button>
+                <button class="answer-btn" data-answer="C">
+                    <span class="answer-label">C</span>
+                    <span class="answer-text">Đáp án C</span>
+                </button>
+                <button class="answer-btn" data-answer="D">
+                    <span class="answer-label">D</span>
+                    <span class="answer-text">Đáp án D</span>
+                </button>
+            </div>
+
+            <!-- Kết quả đúng/sai -->
+            <div id="result-display" class="result-display hidden">
+                <div id="result-icon" class="result-icon">✓</div>
+                <div id="result-text" class="result-text">Chính xác!</div>
+                <div id="points-earned" class="points-earned">+10 điểm</div>
+            </div>
+
+            <!-- Nút tiếp tục -->
+            <button id="continue-btn" class="continue-btn hidden">Tiếp Tục →</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL POWER-UP ==================== -->
+    <div id="powerup-modal" class="modal">
+        <div class="modal-content powerup-content">
+            <div id="powerup-icon" class="powerup-icon">🎁</div>
+            <h2 id="powerup-title">Ô May Mắn!</h2>
+            <p id="powerup-description">Bạn nhận được phần thưởng đặc biệt!</p>
+            <div id="powerup-effect" class="powerup-effect"></div>
+            <button id="powerup-continue-btn" class="continue-btn">OK!</button>
+        </div>
+    </div>
+
+    <!-- ==================== TRANG KẾT QUẢ ==================== -->
+    <section id="result-screen" class="screen">
+        <div class="container result-container">
+            <div class="trophy-section">
+                <div class="trophy">🏆</div>
+                <h1>Kết Thúc Trận Đấu!</h1>
+            </div>
+
+            <!-- Bảng xếp hạng -->
+            <div class="final-ranking">
+                <h2>🥇 Bảng Xếp Hạng</h2>
+                <div id="ranking-list" class="ranking-list">
+                    <!-- Xếp hạng sẽ được render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Thống kê chi tiết -->
+            <div class="game-stats">
+                <h2>📊 Thống Kê Trận Đấu</h2>
+                <div id="stats-grid" class="stats-grid">
+                    <!-- Thống kê sẽ được render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Nút chơi lại -->
+            <div class="result-actions">
+                <button id="play-again-btn" class="start-btn">🔄 Chơi Lại</button>
+                <button id="new-game-btn" class="secondary-btn">🏠 Về Menu Chính</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TRANG FLASHCARD - CHỌN MÔN ==================== -->
+    <section id="flashcard-home" class="screen">
+        <div class="container">
+            <div class="logo-section">
+                <div class="logo">📖</div>
+                <h1 class="title">Flashcard</h1>
+                <p class="subtitle">Ôn tập với thẻ ghi nhớ</p>
+            </div>
+
+            <!-- Danh sách môn học -->
+            <div class="fc-subject-list">
+                <h2>📚 Chọn Môn Học</h2>
+                <div id="fc-subjects" class="fc-subjects-grid">
+                    <!-- Render bởi JS -->
+                </div>
+            </div>
+
+            <button id="fc-back-menu-btn" class="secondary-btn">
+                ← Quay Lại Menu
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== TRANG FLASHCARD - HỌC ==================== -->
+    <section id="flashcard-study" class="screen">
+        <div class="fc-container">
+            <!-- Header -->
+            <header class="fc-header">
+                <button id="fc-back-btn" class="back-btn">← Quay lại</button>
+                <div class="fc-subject-info">
+                    <span id="fc-subject-icon">🌏</span>
+                    <span id="fc-subject-name">Lịch sử & Địa lý</span>
+                </div>
+                <div class="fc-progress-text">
+                    <span id="fc-current-index">1</span> / <span id="fc-total-cards">30</span>
+                </div>
+            </header>
+
+            <!-- Thanh tiến độ -->
+            <div class="fc-progress-section">
+                <div class="fc-stats">
+                    <span class="fc-stat mastered">
+                        <span class="fc-stat-icon">✓</span>
+                        Đã thuộc: <span id="fc-mastered-count">0</span>
+                    </span>
+                    <span class="fc-stat review">
+                        <span class="fc-stat-icon">↻</span>
+                        Cần xem lại: <span id="fc-review-count">0</span>
+                    </span>
+                </div>
+                <div id="fc-progress-bar" class="fc-progress-bar">
+                    <!-- Render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="fc-toolbar">
+                <button id="fc-shuffle-btn" class="fc-tool-btn">
+                    🔀 Xáo trộn
+                </button>
+                <button id="fc-reset-btn" class="fc-tool-btn">
+                    ↺ Đặt lại
+                </button>
+            </div>
+
+            <!-- Flashcard -->
+            <div class="fc-card-wrapper">
+                <div id="fc-card" class="fc-card">
+                    <div class="fc-card-inner">
+                        <div class="fc-card-front">
+                            <div class="fc-card-label">Câu hỏi</div>
+                            <div class="fc-card-status" id="fc-card-status">Chưa học</div>
+                            <p id="fc-question" class="fc-card-text">Nội dung câu hỏi</p>
+                            <div class="fc-card-hint">Chạm để lật thẻ</div>
+                        </div>
+                        <div class="fc-card-back">
+                            <div class="fc-card-label">Đáp án</div>
+                            <p id="fc-answer" class="fc-card-text">Nội dung đáp án</p>
+                            <div class="fc-card-hint">Chạm để lật thẻ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Điều hướng và đánh dấu -->
+            <div class="fc-controls">
+                <div class="fc-nav">
+                    <button id="fc-prev-btn" class="fc-nav-btn" disabled>
+                        ◀ Trước
+                    </button>
+                    <button id="fc-next-btn" class="fc-nav-btn">
+                        Sau ▶
+                    </button>
+                </div>
+                <div class="fc-actions">
+                    <button id="fc-review-btn" class="fc-action-btn review">
+                        ↻ Cần xem lại
+                    </button>
+                    <button id="fc-mastered-btn" class="fc-action-btn mastered">
+                        ✓ Đã thuộc
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Import JavaScript -->
+    <script src="questions.js"></script>
+    <script src="flashcards.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

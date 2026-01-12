@@ -1,0 +1,850 @@
+/* ============================================
+   SMART QUIZ - LOGIC GAME CHÍNH
+   Xử lý tất cả tương tác và logic của game
+   Bao gồm: Menu chính, Quiz Game, Flashcard
+   ============================================ */
+
+// ==================== BIẾN STATE TOÀN CỤC ====================
+/**
+ * Lưu trữ trạng thái hiện tại của game
+ */
+const gameState = {
+    // Cài đặt game
+    selectedSubject: null,
+    numberOfTeams: 3,
+
+    // Trạng thái game
+    currentTeam: 0,
+    teams: [],
+    tiles: [],
+    currentTile: null,
+    currentQuestion: null,
+
+    // Thống kê
+    totalQuestions: 0,
+    correctAnswers: 0,
+    wrongAnswers: 0,
+    tilesOpened: 0
+};
+
+/**
+ * Lưu trữ trạng thái Flashcard
+ */
+const fcState = {
+    selectedSubject: null,      // Môn học được chọn
+    cards: [],                  // Mảng các thẻ
+    displayCards: [],           // Mảng thẻ đang hiển thị (có thể xáo trộn)
+    currentIndex: 0,            // Index thẻ hiện tại
+    isFlipped: false            // Trạng thái lật thẻ
+};
+
+// ==================== CÁC HẰNG SỐ ====================
+const TOTAL_TILES = 20;
+const POWERUP_COUNT = 4;
+
+// ==================== DOM ELEMENTS ====================
+const elements = {
+    // Main Menu
+    mainMenu: document.getElementById('main-menu'),
+    flashcardModeBtn: document.getElementById('flashcard-mode-btn'),
+    quizModeBtn: document.getElementById('quiz-mode-btn'),
+
+    // Quiz Home Screen
+    homeScreen: document.getElementById('home-screen'),
+    subjectBtns: document.querySelectorAll('.subject-btn'),
+    teamBtns: document.querySelectorAll('.team-btn'),
+    startGameBtn: document.getElementById('start-game-btn'),
+    backToMenuBtn: document.getElementById('back-to-menu-btn'),
+
+    // Game Screen
+    gameScreen: document.getElementById('game-screen'),
+    subjectIcon: document.getElementById('subject-icon'),
+    subjectName: document.getElementById('subject-name'),
+    currentTeamName: document.getElementById('current-team-name'),
+    teamScores: document.getElementById('team-scores'),
+    tilesGrid: document.getElementById('tiles-grid'),
+    backHomeBtn: document.getElementById('back-home-btn'),
+    endGameBtn: document.getElementById('end-game-btn'),
+
+    // Question Modal
+    questionModal: document.getElementById('question-modal'),
+    questionNumber: document.getElementById('question-number'),
+    questionPoints: document.getElementById('question-points'),
+    questionText: document.getElementById('question-text'),
+    answerBtns: document.querySelectorAll('.answer-btn'),
+    resultDisplay: document.getElementById('result-display'),
+    resultIcon: document.getElementById('result-icon'),
+    resultText: document.getElementById('result-text'),
+    pointsEarned: document.getElementById('points-earned'),
+    continueBtn: document.getElementById('continue-btn'),
+
+    // Power-up Modal
+    powerupModal: document.getElementById('powerup-modal'),
+    powerupIcon: document.getElementById('powerup-icon'),
+    powerupTitle: document.getElementById('powerup-title'),
+    powerupDescription: document.getElementById('powerup-description'),
+    powerupEffect: document.getElementById('powerup-effect'),
+    powerupContinueBtn: document.getElementById('powerup-continue-btn'),
+
+    // Result Screen
+    resultScreen: document.getElementById('result-screen'),
+    rankingList: document.getElementById('ranking-list'),
+    statsGrid: document.getElementById('stats-grid'),
+    playAgainBtn: document.getElementById('play-again-btn'),
+    newGameBtn: document.getElementById('new-game-btn'),
+
+    // Flashcard Home
+    fcHome: document.getElementById('flashcard-home'),
+    fcSubjects: document.getElementById('fc-subjects'),
+    fcBackMenuBtn: document.getElementById('fc-back-menu-btn'),
+
+    // Flashcard Study
+    fcStudy: document.getElementById('flashcard-study'),
+    fcBackBtn: document.getElementById('fc-back-btn'),
+    fcSubjectIcon: document.getElementById('fc-subject-icon'),
+    fcSubjectName: document.getElementById('fc-subject-name'),
+    fcCurrentIndex: document.getElementById('fc-current-index'),
+    fcTotalCards: document.getElementById('fc-total-cards'),
+    fcMasteredCount: document.getElementById('fc-mastered-count'),
+    fcReviewCount: document.getElementById('fc-review-count'),
+    fcProgressBar: document.getElementById('fc-progress-bar'),
+    fcShuffleBtn: document.getElementById('fc-shuffle-btn'),
+    fcResetBtn: document.getElementById('fc-reset-btn'),
+    fcCard: document.getElementById('fc-card'),
+    fcQuestion: document.getElementById('fc-question'),
+    fcAnswer: document.getElementById('fc-answer'),
+    fcCardStatus: document.getElementById('fc-card-status'),
+    fcPrevBtn: document.getElementById('fc-prev-btn'),
+    fcNextBtn: document.getElementById('fc-next-btn'),
+    fcReviewBtn: document.getElementById('fc-review-btn'),
+    fcMasteredBtn: document.getElementById('fc-mastered-btn')
+};
+
+// ==================== KHỞI TẠO ỨNG DỤNG ====================
+function initApp() {
+    console.log('📚 Học Tập Vui Vẻ đang khởi tạo...');
+    setupEventListeners();
+    console.log('✅ Ứng dụng đã sẵn sàng!');
+}
+
+// ==================== ĐĂNG KÝ SỰ KIỆN ====================
+function setupEventListeners() {
+    // === MAIN MENU ===
+    elements.flashcardModeBtn.addEventListener('click', () => {
+        showScreen('flashcard-home');
+        renderFcSubjects();
+    });
+
+    elements.quizModeBtn.addEventListener('click', () => {
+        showScreen('home');
+    });
+
+    // === QUIZ HOME ===
+    elements.subjectBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectSubject(btn));
+    });
+
+    elements.teamBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectTeamCount(btn));
+    });
+
+    elements.startGameBtn.addEventListener('click', startGame);
+
+    elements.backToMenuBtn.addEventListener('click', () => {
+        showScreen('main-menu');
+    });
+
+    // === QUIZ GAME ===
+    elements.backHomeBtn.addEventListener('click', () => {
+        if (confirm('Bạn có chắc muốn quay về? Tiến độ game sẽ bị mất!')) {
+            showScreen('home');
+        }
+    });
+
+    elements.endGameBtn.addEventListener('click', () => {
+        if (confirm('Bạn có chắc muốn kết thúc trận đấu?')) {
+            endGame();
+        }
+    });
+
+    // === QUESTION MODAL ===
+    elements.answerBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectAnswer(btn));
+    });
+
+    elements.continueBtn.addEventListener('click', closeQuestionModal);
+
+    // === POWER-UP MODAL ===
+    elements.powerupContinueBtn.addEventListener('click', closePowerupModal);
+
+    // === RESULT SCREEN ===
+    elements.playAgainBtn.addEventListener('click', () => {
+        showScreen('game');
+        initializeGame();
+    });
+
+    elements.newGameBtn.addEventListener('click', () => {
+        resetGameState();
+        showScreen('main-menu');
+    });
+
+    // === FLASHCARD HOME ===
+    elements.fcBackMenuBtn.addEventListener('click', () => {
+        showScreen('main-menu');
+    });
+
+    // === FLASHCARD STUDY ===
+    elements.fcBackBtn.addEventListener('click', () => {
+        showScreen('flashcard-home');
+    });
+
+    elements.fcCard.addEventListener('click', toggleFlipCard);
+
+    elements.fcPrevBtn.addEventListener('click', fcPrevCard);
+    elements.fcNextBtn.addEventListener('click', fcNextCard);
+
+    elements.fcShuffleBtn.addEventListener('click', fcShuffleCards);
+    elements.fcResetBtn.addEventListener('click', fcResetCards);
+
+    elements.fcReviewBtn.addEventListener('click', () => fcMarkCard('review'));
+    elements.fcMasteredBtn.addEventListener('click', () => fcMarkCard('mastered'));
+}
+
+// ==================== ĐIỀU KHIỂN MÀN HÌNH ====================
+function showScreen(screenName) {
+    // Ẩn tất cả
+    elements.mainMenu.classList.remove('active');
+    elements.homeScreen.classList.remove('active');
+    elements.gameScreen.classList.remove('active');
+    elements.resultScreen.classList.remove('active');
+    elements.fcHome.classList.remove('active');
+    elements.fcStudy.classList.remove('active');
+
+    // Hiện màn hình được chọn
+    switch (screenName) {
+        case 'main-menu':
+            elements.mainMenu.classList.add('active');
+            break;
+        case 'home':
+            elements.homeScreen.classList.add('active');
+            break;
+        case 'game':
+            elements.gameScreen.classList.add('active');
+            break;
+        case 'result':
+            elements.resultScreen.classList.add('active');
+            break;
+        case 'flashcard-home':
+            elements.fcHome.classList.add('active');
+            break;
+        case 'flashcard-study':
+            elements.fcStudy.classList.add('active');
+            break;
+    }
+}
+
+// ==================== QUIZ - XỬ LÝ TRANG CHỦ ====================
+function selectSubject(btn) {
+    elements.subjectBtns.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    gameState.selectedSubject = btn.dataset.subject;
+    updateStartButton();
+    playSound('click');
+}
+
+function selectTeamCount(btn) {
+    elements.teamBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    gameState.numberOfTeams = parseInt(btn.dataset.teams);
+    playSound('click');
+}
+
+function updateStartButton() {
+    elements.startGameBtn.disabled = !gameState.selectedSubject;
+}
+
+// ==================== QUIZ - BẮT ĐẦU GAME ====================
+function startGame() {
+    showScreen('game');
+    initializeGame();
+    playSound('start');
+}
+
+function initializeGame() {
+    gameState.currentTeam = 0;
+    gameState.totalQuestions = 0;
+    gameState.correctAnswers = 0;
+    gameState.wrongAnswers = 0;
+    gameState.tilesOpened = 0;
+
+    initializeTeams();
+    initializeTiles();
+    updateGameHeader();
+    renderScoreboard();
+    renderTilesGrid();
+}
+
+function initializeTeams() {
+    gameState.teams = [];
+    for (let i = 0; i < gameState.numberOfTeams; i++) {
+        gameState.teams.push({
+            id: i,
+            name: `Đội ${i + 1}`,
+            score: 0,
+            correctAnswers: 0,
+            wrongAnswers: 0
+        });
+    }
+}
+
+function initializeTiles() {
+    gameState.tiles = [];
+    const questions = getRandomQuestions(gameState.selectedSubject, TOTAL_TILES - POWERUP_COUNT);
+
+    questions.forEach((q, index) => {
+        gameState.tiles.push({
+            id: index,
+            type: 'question',
+            question: q,
+            opened: false,
+            cssClass: 'question'
+        });
+    });
+
+    const powerups = shuffleArray([...powerUpTypes]);
+    for (let i = 0; i < POWERUP_COUNT; i++) {
+        const powerup = powerups[i % powerups.length];
+        gameState.tiles.push({
+            id: TOTAL_TILES - POWERUP_COUNT + i,
+            type: 'powerup',
+            powerup: powerup,
+            opened: false,
+            cssClass: powerup.cssClass
+        });
+    }
+
+    gameState.tiles = shuffleArray(gameState.tiles);
+    gameState.tiles.forEach((tile, index) => {
+        tile.displayNumber = index + 1;
+    });
+}
+
+// ==================== QUIZ - RENDER GIAO DIỆN ====================
+function updateGameHeader() {
+    const subject = subjectInfo[gameState.selectedSubject];
+    elements.subjectIcon.textContent = subject.icon;
+    elements.subjectName.textContent = subject.name;
+    updateCurrentTeamDisplay();
+}
+
+function updateCurrentTeamDisplay() {
+    const team = gameState.teams[gameState.currentTeam];
+    elements.currentTeamName.textContent = team.name;
+}
+
+function renderScoreboard() {
+    elements.teamScores.innerHTML = '';
+    gameState.teams.forEach((team, index) => {
+        const card = document.createElement('div');
+        card.className = `team-score-card team-${index + 1}`;
+        if (index === gameState.currentTeam) {
+            card.classList.add('active-turn');
+        }
+        card.innerHTML = `
+            <div class="team-name">${team.name}</div>
+            <div class="team-points">${team.score}</div>
+        `;
+        elements.teamScores.appendChild(card);
+    });
+}
+
+function renderTilesGrid() {
+    elements.tilesGrid.innerHTML = '';
+    gameState.tiles.forEach((tile, index) => {
+        const tileEl = document.createElement('button');
+        tileEl.className = `tile ${tile.cssClass}`;
+        tileEl.dataset.index = index;
+
+        if (tile.opened) {
+            tileEl.classList.add('opened');
+            tileEl.textContent = '';
+        } else {
+            tileEl.textContent = tile.displayNumber;
+        }
+
+        tileEl.addEventListener('click', () => handleTileClick(index));
+        elements.tilesGrid.appendChild(tileEl);
+    });
+}
+
+// ==================== QUIZ - XỬ LÝ CLICK Ô ====================
+function handleTileClick(index) {
+    const tile = gameState.tiles[index];
+    if (tile.opened) return;
+
+    gameState.currentTile = tile;
+    playSound('flip');
+
+    if (tile.type === 'question') {
+        showQuestionModal(tile);
+    } else if (tile.type === 'powerup') {
+        showPowerupModal(tile);
+    }
+}
+
+// ==================== QUIZ - MODAL CÂU HỎI ====================
+function showQuestionModal(tile) {
+    const question = tile.question;
+    gameState.currentQuestion = question;
+    gameState.totalQuestions++;
+
+    elements.questionNumber.textContent = `Câu hỏi #${gameState.totalQuestions}`;
+    elements.questionPoints.textContent = `+${question.points} điểm`;
+    elements.questionText.textContent = question.question;
+
+    const answerKeys = ['A', 'B', 'C', 'D'];
+    elements.answerBtns.forEach((btn, i) => {
+        const key = answerKeys[i];
+        btn.dataset.answer = key;
+        btn.querySelector('.answer-text').textContent = question.answers[key];
+        btn.classList.remove('correct', 'wrong');
+        btn.disabled = false;
+    });
+
+    elements.resultDisplay.classList.add('hidden');
+    elements.continueBtn.classList.add('hidden');
+    elements.questionModal.classList.add('active');
+}
+
+function selectAnswer(btn) {
+    const selectedAnswer = btn.dataset.answer;
+    const correctAnswer = gameState.currentQuestion.correct;
+    const isCorrect = selectedAnswer === correctAnswer;
+    const points = gameState.currentQuestion.points;
+
+    elements.answerBtns.forEach(b => b.disabled = true);
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    if (!isCorrect) {
+        elements.answerBtns.forEach(b => {
+            if (b.dataset.answer === correctAnswer) {
+                b.classList.add('correct');
+            }
+        });
+    }
+
+    const currentTeam = gameState.teams[gameState.currentTeam];
+    if (isCorrect) {
+        currentTeam.score += points;
+        currentTeam.correctAnswers++;
+        gameState.correctAnswers++;
+        playSound('correct');
+    } else {
+        currentTeam.wrongAnswers++;
+        gameState.wrongAnswers++;
+        playSound('wrong');
+    }
+
+    showAnswerResult(isCorrect, points);
+    renderScoreboard();
+}
+
+function showAnswerResult(isCorrect, points) {
+    if (isCorrect) {
+        elements.resultIcon.textContent = '✓';
+        elements.resultIcon.className = 'result-icon correct';
+        elements.resultText.textContent = 'Chính xác!';
+        elements.pointsEarned.textContent = `+${points} điểm`;
+        elements.pointsEarned.className = 'points-earned positive';
+    } else {
+        elements.resultIcon.textContent = '✗';
+        elements.resultIcon.className = 'result-icon wrong';
+        elements.resultText.textContent = 'Sai rồi!';
+        elements.pointsEarned.textContent = '+0 điểm';
+        elements.pointsEarned.className = 'points-earned negative';
+    }
+
+    elements.resultDisplay.classList.remove('hidden');
+    elements.continueBtn.classList.remove('hidden');
+}
+
+function closeQuestionModal() {
+    gameState.currentTile.opened = true;
+    gameState.tilesOpened++;
+    elements.questionModal.classList.remove('active');
+    renderTilesGrid();
+    nextTeam();
+    checkGameEnd();
+}
+
+// ==================== QUIZ - MODAL POWER-UP ====================
+function showPowerupModal(tile) {
+    const powerup = tile.powerup;
+    const currentTeam = gameState.teams[gameState.currentTeam];
+
+    elements.powerupIcon.textContent = powerup.icon;
+    elements.powerupTitle.textContent = powerup.title;
+    elements.powerupDescription.textContent = powerup.description;
+
+    let effectText = '';
+    let effectClass = powerup.effectType;
+
+    switch (powerup.type) {
+        case 'double':
+            const doubledPoints = currentTeam.score;
+            currentTeam.score *= 2;
+            effectText = `${currentTeam.name}: ${doubledPoints} → ${currentTeam.score} điểm!`;
+            playSound('powerup');
+            break;
+        case 'minus':
+            currentTeam.score = Math.max(0, currentTeam.score - 5);
+            effectText = `${currentTeam.name} bị trừ 5 điểm!`;
+            playSound('wrong');
+            break;
+        case 'swap':
+            const otherTeams = gameState.teams.filter((t, i) => i !== gameState.currentTeam);
+            if (otherTeams.length > 0) {
+                const randomTeam = otherTeams[Math.floor(Math.random() * otherTeams.length)];
+                const tempScore = currentTeam.score;
+                currentTeam.score = randomTeam.score;
+                randomTeam.score = tempScore;
+                effectText = `${currentTeam.name} tráo điểm với ${randomTeam.name}!`;
+            }
+            playSound('powerup');
+            break;
+    }
+
+    elements.powerupEffect.textContent = effectText;
+    elements.powerupEffect.className = `powerup-effect ${effectClass}`;
+    renderScoreboard();
+    elements.powerupModal.classList.add('active');
+}
+
+function closePowerupModal() {
+    gameState.currentTile.opened = true;
+    gameState.tilesOpened++;
+    elements.powerupModal.classList.remove('active');
+    renderTilesGrid();
+    nextTeam();
+    checkGameEnd();
+}
+
+// ==================== QUIZ - QUẢN LÝ LƯỢT CHƠI ====================
+function nextTeam() {
+    gameState.currentTeam = (gameState.currentTeam + 1) % gameState.numberOfTeams;
+    updateCurrentTeamDisplay();
+    renderScoreboard();
+}
+
+function checkGameEnd() {
+    if (gameState.tilesOpened >= TOTAL_TILES) {
+        endGame();
+    }
+}
+
+// ==================== QUIZ - KẾT THÚC GAME ====================
+function endGame() {
+    playSound('end');
+    renderRanking();
+    renderStats();
+    showScreen('result');
+}
+
+function renderRanking() {
+    const sortedTeams = [...gameState.teams].sort((a, b) => b.score - a.score);
+    elements.rankingList.innerHTML = '';
+
+    sortedTeams.forEach((team, index) => {
+        const rankItem = document.createElement('div');
+        rankItem.className = `ranking-item rank-${index + 1}`;
+
+        let badge = index + 1;
+        if (index === 0) badge = '🥇';
+        else if (index === 1) badge = '🥈';
+        else if (index === 2) badge = '🥉';
+
+        rankItem.innerHTML = `
+            <div class="rank-badge">${badge}</div>
+            <div class="ranking-team-name">${team.name}</div>
+            <div class="ranking-score">${team.score} điểm</div>
+        `;
+        elements.rankingList.appendChild(rankItem);
+    });
+}
+
+function renderStats() {
+    const stats = [
+        { value: gameState.totalQuestions, label: 'Tổng câu hỏi' },
+        { value: gameState.correctAnswers, label: 'Trả lời đúng' },
+        { value: gameState.wrongAnswers, label: 'Trả lời sai' },
+        { value: Math.round((gameState.correctAnswers / Math.max(1, gameState.totalQuestions)) * 100) + '%', label: 'Tỷ lệ đúng' }
+    ];
+
+    elements.statsGrid.innerHTML = '';
+    stats.forEach(stat => {
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = `
+            <div class="stat-value">${stat.value}</div>
+            <div class="stat-label">${stat.label}</div>
+        `;
+        elements.statsGrid.appendChild(card);
+    });
+}
+
+function resetGameState() {
+    gameState.selectedSubject = null;
+    gameState.numberOfTeams = 3;
+    gameState.currentTeam = 0;
+    gameState.teams = [];
+    gameState.tiles = [];
+    gameState.currentTile = null;
+    gameState.currentQuestion = null;
+    gameState.totalQuestions = 0;
+    gameState.correctAnswers = 0;
+    gameState.wrongAnswers = 0;
+    gameState.tilesOpened = 0;
+
+    elements.subjectBtns.forEach(btn => btn.classList.remove('selected'));
+    elements.teamBtns.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.teams === '3') {
+            btn.classList.add('active');
+        }
+    });
+    elements.startGameBtn.disabled = true;
+}
+
+// ==================== FLASHCARD - RENDER DANH SÁCH MÔN ====================
+function renderFcSubjects() {
+    elements.fcSubjects.innerHTML = '';
+
+    fcSubjects.forEach(subject => {
+        const card = document.createElement('button');
+        card.className = `fc-subject-card ${subject.color}`;
+        card.innerHTML = `
+            <span class="fc-subject-icon">${subject.icon}</span>
+            <div class="fc-subject-info">
+                <h3>${subject.name}</h3>
+                <p>${getFlashcardCount(subject.id)} thẻ</p>
+            </div>
+        `;
+        card.addEventListener('click', () => startFlashcardStudy(subject));
+        elements.fcSubjects.appendChild(card);
+    });
+}
+
+// ==================== FLASHCARD - BẮT ĐẦU HỌC ====================
+function startFlashcardStudy(subject) {
+    fcState.selectedSubject = subject;
+    fcState.cards = getFlashcards(subject.id);
+    fcState.displayCards = [...fcState.cards];
+    fcState.currentIndex = 0;
+    fcState.isFlipped = false;
+
+    // Cập nhật header
+    elements.fcSubjectIcon.textContent = subject.icon;
+    elements.fcSubjectName.textContent = subject.name;
+
+    // Render và chuyển màn hình
+    renderFcCard();
+    showScreen('flashcard-study');
+}
+
+// ==================== FLASHCARD - RENDER THẺ ====================
+function renderFcCard() {
+    const cards = fcState.displayCards;
+    const index = fcState.currentIndex;
+    const card = cards[index];
+
+    if (!card) return;
+
+    // Cập nhật số thẻ
+    elements.fcCurrentIndex.textContent = index + 1;
+    elements.fcTotalCards.textContent = cards.length;
+
+    // Cập nhật nội dung thẻ
+    elements.fcQuestion.textContent = card.question;
+    elements.fcAnswer.textContent = card.answer;
+
+    // Cập nhật trạng thái
+    const statusText = card.status === 'mastered' ? 'Đã thuộc' :
+                       card.status === 'review' ? 'Cần xem lại' : 'Chưa học';
+    elements.fcCardStatus.textContent = statusText;
+    elements.fcCardStatus.className = `fc-card-status ${card.status}`;
+
+    // Reset flip
+    elements.fcCard.classList.remove('flipped');
+    fcState.isFlipped = false;
+
+    // Cập nhật nút điều hướng
+    elements.fcPrevBtn.disabled = index === 0;
+    elements.fcNextBtn.disabled = index === cards.length - 1;
+
+    // Cập nhật thống kê và progress bar
+    updateFcStats();
+    renderFcProgressBar();
+}
+
+// ==================== FLASHCARD - CẬP NHẬT THỐNG KÊ ====================
+function updateFcStats() {
+    const cards = fcState.displayCards;
+    const mastered = cards.filter(c => c.status === 'mastered').length;
+    const review = cards.filter(c => c.status === 'review').length;
+
+    elements.fcMasteredCount.textContent = mastered;
+    elements.fcReviewCount.textContent = review;
+}
+
+// ==================== FLASHCARD - RENDER PROGRESS BAR ====================
+function renderFcProgressBar() {
+    const cards = fcState.displayCards;
+    elements.fcProgressBar.innerHTML = '';
+
+    cards.forEach((card, index) => {
+        const dot = document.createElement('button');
+        dot.className = `fc-progress-dot ${card.status}`;
+        if (index === fcState.currentIndex) {
+            dot.classList.add('current');
+        }
+        dot.addEventListener('click', () => {
+            fcState.currentIndex = index;
+            renderFcCard();
+        });
+        elements.fcProgressBar.appendChild(dot);
+    });
+}
+
+// ==================== FLASHCARD - LẬT THẺ ====================
+function toggleFlipCard() {
+    fcState.isFlipped = !fcState.isFlipped;
+    if (fcState.isFlipped) {
+        elements.fcCard.classList.add('flipped');
+    } else {
+        elements.fcCard.classList.remove('flipped');
+    }
+    playSound('flip');
+}
+
+// ==================== FLASHCARD - ĐIỀU HƯỚNG ====================
+function fcPrevCard() {
+    if (fcState.currentIndex > 0) {
+        fcState.currentIndex--;
+        renderFcCard();
+        playSound('click');
+    }
+}
+
+function fcNextCard() {
+    if (fcState.currentIndex < fcState.displayCards.length - 1) {
+        fcState.currentIndex++;
+        renderFcCard();
+        playSound('click');
+    }
+}
+
+// ==================== FLASHCARD - ĐÁNH DẤU THẺ ====================
+function fcMarkCard(status) {
+    const card = fcState.displayCards[fcState.currentIndex];
+    if (!card) return;
+
+    card.status = status;
+
+    // Cập nhật trong mảng gốc
+    const originalCard = fcState.cards.find(c => c.id === card.id);
+    if (originalCard) {
+        originalCard.status = status;
+    }
+
+    // Lưu vào localStorage
+    saveFlashcards(fcState.selectedSubject.id, fcState.cards);
+
+    // Chuyển thẻ tiếp theo nếu có
+    if (fcState.currentIndex < fcState.displayCards.length - 1) {
+        fcState.currentIndex++;
+    }
+
+    renderFcCard();
+    playSound(status === 'mastered' ? 'correct' : 'click');
+}
+
+// ==================== FLASHCARD - XÁO TRỘN ====================
+function fcShuffleCards() {
+    fcState.displayCards = shuffleArray([...fcState.displayCards]);
+    fcState.currentIndex = 0;
+    renderFcCard();
+    playSound('powerup');
+}
+
+// ==================== FLASHCARD - ĐẶT LẠI ====================
+function fcResetCards() {
+    fcState.displayCards = [...fcState.cards];
+    fcState.currentIndex = 0;
+    renderFcCard();
+    playSound('click');
+}
+
+// ==================== ÂM THANH ====================
+function playSound(type) {
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        switch (type) {
+            case 'correct':
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+                break;
+            case 'wrong':
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+                break;
+            case 'click':
+            case 'flip':
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+                break;
+            case 'powerup':
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+                break;
+            case 'start':
+            case 'end':
+                oscillator.frequency.setValueAtTime(392, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime + 0.15);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.3);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.45);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.7);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.7);
+                break;
+        }
+    } catch (e) {
+        // Bỏ qua nếu không hỗ trợ
+    }
+}
+
+// ==================== KHỞI CHẠY ỨNG DỤNG ====================
+document.addEventListener('DOMContentLoaded', initApp);
