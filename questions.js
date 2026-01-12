@@ -178,6 +178,162 @@ const mathQuestions = [
         correct: "B",
         points: 30,
         difficulty: "hard"
+    },
+    {
+        id: 13,
+        question: "Số đối của -7 là:",
+        answers: {
+            A: "7",
+            B: "-7",
+            C: "0",
+            D: "1/7"
+        },
+        correct: "A",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 14,
+        question: "Chu vi hình vuông cạnh 5cm là:",
+        answers: {
+            A: "10 cm",
+            B: "15 cm",
+            C: "20 cm",
+            D: "25 cm"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 15,
+        question: "Phân số 6/8 rút gọn thành:",
+        answers: {
+            A: "2/3",
+            B: "3/4",
+            C: "1/2",
+            D: "4/6"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 16,
+        question: "Diện tích hình chữ nhật có chiều dài 6cm, chiều rộng 4cm là:",
+        answers: {
+            A: "10 cm²",
+            B: "20 cm²",
+            C: "24 cm²",
+            D: "12 cm²"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 17,
+        question: "Góc phụ của góc 35° là:",
+        answers: {
+            A: "55°",
+            B: "65°",
+            C: "145°",
+            D: "325°"
+        },
+        correct: "A",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 18,
+        question: "Kết quả của (-3) × (-4) là:",
+        answers: {
+            A: "-12",
+            B: "12",
+            C: "-7",
+            D: "7"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 19,
+        question: "Số 24 chia hết cho những số nào sau đây?",
+        answers: {
+            A: "5 và 7",
+            B: "3 và 8",
+            C: "7 và 9",
+            D: "5 và 9"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 20,
+        question: "ƯCLN của 12 và 18 là:",
+        answers: {
+            A: "2",
+            B: "3",
+            C: "6",
+            D: "36"
+        },
+        correct: "C",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 21,
+        question: "Tam giác có 3 góc bằng nhau là tam giác gì?",
+        answers: {
+            A: "Tam giác vuông",
+            B: "Tam giác cân",
+            C: "Tam giác đều",
+            D: "Tam giác thường"
+        },
+        correct: "C",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 22,
+        question: "Kết quả của 2³ là:",
+        answers: {
+            A: "5",
+            B: "6",
+            C: "8",
+            D: "9"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 23,
+        question: "Tổng các góc trong tam giác bằng:",
+        answers: {
+            A: "90°",
+            B: "180°",
+            C: "270°",
+            D: "360°"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 24,
+        question: "BCNN của 4 và 6 là:",
+        answers: {
+            A: "2",
+            B: "12",
+            C: "24",
+            D: "6"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
     }
 ];
 
@@ -338,6 +494,162 @@ const scienceQuestions = [
         correct: "C",
         points: 10,
         difficulty: "easy"
+    },
+    {
+        id: 13,
+        question: "Cơ quan nào trong hệ tiêu hóa tiết ra dịch mật?",
+        answers: {
+            A: "Dạ dày",
+            B: "Tụy",
+            C: "Gan",
+            D: "Ruột non"
+        },
+        correct: "C",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 14,
+        question: "Công thức hóa học của muối ăn là:",
+        answers: {
+            A: "NaCl",
+            B: "KCl",
+            C: "CaCl₂",
+            D: "MgCl₂"
+        },
+        correct: "A",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 15,
+        question: "Vật nào sau đây là vật dẫn điện?",
+        answers: {
+            A: "Gỗ khô",
+            B: "Nhựa",
+            C: "Đồng",
+            D: "Thủy tinh"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 16,
+        question: "Nhiệt độ sôi của nước là:",
+        answers: {
+            A: "0°C",
+            B: "50°C",
+            C: "100°C",
+            D: "200°C"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 17,
+        question: "ADN có cấu trúc xoắn kép do ai phát hiện?",
+        answers: {
+            A: "Darwin",
+            B: "Watson và Crick",
+            C: "Mendel",
+            D: "Newton"
+        },
+        correct: "B",
+        points: 30,
+        difficulty: "hard"
+    },
+    {
+        id: 18,
+        question: "Nguyên tố hóa học nào có ký hiệu Fe?",
+        answers: {
+            A: "Đồng",
+            B: "Kẽm",
+            C: "Sắt",
+            D: "Chì"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 19,
+        question: "Lực hấp dẫn của Trái Đất tác dụng lên vật gọi là:",
+        answers: {
+            A: "Trọng lượng",
+            B: "Khối lượng",
+            C: "Lực đàn hồi",
+            D: "Lực ma sát"
+        },
+        correct: "A",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 20,
+        question: "Cơ quan nào quyết định giới tính của người?",
+        answers: {
+            A: "Não",
+            B: "Tim",
+            C: "Nhiễm sắc thể",
+            D: "Gan"
+        },
+        correct: "C",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 21,
+        question: "Khí CO₂ có tên gọi là:",
+        answers: {
+            A: "Khí Oxi",
+            B: "Khí Nitơ",
+            C: "Khí Cacbonic",
+            D: "Khí Hidro"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 22,
+        question: "Hệ tuần hoàn có chức năng chính là:",
+        answers: {
+            A: "Tiêu hóa thức ăn",
+            B: "Vận chuyển máu đi khắp cơ thể",
+            C: "Hô hấp",
+            D: "Bài tiết"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 23,
+        question: "Nhiệt kế hoạt động dựa trên hiện tượng:",
+        answers: {
+            A: "Nở vì nhiệt",
+            B: "Dẫn nhiệt",
+            C: "Bức xạ nhiệt",
+            D: "Đối lưu"
+        },
+        correct: "A",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 24,
+        question: "Số lượng nhiễm sắc thể ở người là:",
+        answers: {
+            A: "23",
+            B: "46",
+            C: "48",
+            D: "24"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
     }
 ];
 
@@ -498,6 +810,162 @@ const englishQuestions = [
         correct: "B",
         points: 30,
         difficulty: "hard"
+    },
+    {
+        id: 13,
+        question: "What is the plural of 'child'?",
+        answers: {
+            A: "childs",
+            B: "childrens",
+            C: "children",
+            D: "child"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 14,
+        question: "Choose the correct answer: _____ you like some coffee?",
+        answers: {
+            A: "Do",
+            B: "Would",
+            C: "Are",
+            D: "Is"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 15,
+        question: "What does 'popular' mean?",
+        answers: {
+            A: "Khó khăn",
+            B: "Phổ biến",
+            C: "Nguy hiểm",
+            D: "Cổ xưa"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 16,
+        question: "Complete: I have _____ to Hanoi twice.",
+        answers: {
+            A: "be",
+            B: "been",
+            C: "being",
+            D: "was"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 17,
+        question: "Which is the correct spelling?",
+        answers: {
+            A: "recieve",
+            B: "receve",
+            C: "receive",
+            D: "receeve"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 18,
+        question: "The opposite of 'expensive' is:",
+        answers: {
+            A: "cheap",
+            B: "rich",
+            C: "poor",
+            D: "free"
+        },
+        correct: "A",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 19,
+        question: "Choose the correct sentence:",
+        answers: {
+            A: "She is more taller than me.",
+            B: "She is taller than me.",
+            C: "She is more tall than me.",
+            D: "She is tallest than me."
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 20,
+        question: "What time _____ you get up every morning?",
+        answers: {
+            A: "does",
+            B: "do",
+            C: "are",
+            D: "is"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 21,
+        question: "The weather is _____ today than yesterday.",
+        answers: {
+            A: "good",
+            B: "better",
+            C: "best",
+            D: "gooder"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 22,
+        question: "What does 'healthy' mean in Vietnamese?",
+        answers: {
+            A: "Giàu có",
+            B: "Khỏe mạnh",
+            C: "Hạnh phúc",
+            D: "Đói"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 23,
+        question: "I _____ English for 5 years.",
+        answers: {
+            A: "learn",
+            B: "learned",
+            C: "have learned",
+            D: "am learning"
+        },
+        correct: "C",
+        points: 30,
+        difficulty: "hard"
+    },
+    {
+        id: 24,
+        question: "Which sentence is correct?",
+        answers: {
+            A: "There is many students.",
+            B: "There are much students.",
+            C: "There are many students.",
+            D: "There is much students."
+        },
+        correct: "C",
+        points: 20,
+        difficulty: "medium"
     }
 ];
 
@@ -658,6 +1126,162 @@ const historyQuestions = [
         correct: "B",
         points: 20,
         difficulty: "medium"
+    },
+    {
+        id: 13,
+        question: "Khởi nghĩa Lam Sơn do ai lãnh đạo?",
+        answers: {
+            A: "Trần Hưng Đạo",
+            B: "Lê Lợi",
+            C: "Nguyễn Huệ",
+            D: "Lý Thường Kiệt"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 14,
+        question: "ASEAN được thành lập năm nào?",
+        answers: {
+            A: "1960",
+            B: "1967",
+            C: "1975",
+            D: "1980"
+        },
+        correct: "B",
+        points: 30,
+        difficulty: "hard"
+    },
+    {
+        id: 15,
+        question: "Thành phố nào là trung tâm kinh tế lớn nhất Việt Nam?",
+        answers: {
+            A: "Hà Nội",
+            B: "Đà Nẵng",
+            C: "Thành phố Hồ Chí Minh",
+            D: "Hải Phòng"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 16,
+        question: "Phố cổ Hội An thuộc tỉnh nào?",
+        answers: {
+            A: "Quảng Nam",
+            B: "Quảng Ngãi",
+            C: "Đà Nẵng",
+            D: "Thừa Thiên Huế"
+        },
+        correct: "A",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 17,
+        question: "Vua Quang Trung đại phá quân Thanh vào năm nào?",
+        answers: {
+            A: "1785",
+            B: "1789",
+            C: "1792",
+            D: "1802"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 18,
+        question: "Đảo Phú Quốc thuộc tỉnh nào?",
+        answers: {
+            A: "Cà Mau",
+            B: "Bạc Liêu",
+            C: "Kiên Giang",
+            D: "An Giang"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 19,
+        question: "Ngày Quốc khánh Việt Nam là ngày nào?",
+        answers: {
+            A: "30/4",
+            B: "2/9",
+            C: "1/5",
+            D: "19/8"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 20,
+        question: "Châu lục nào có diện tích lớn nhất?",
+        answers: {
+            A: "Châu Phi",
+            B: "Châu Âu",
+            C: "Châu Á",
+            D: "Châu Mỹ"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 21,
+        question: "Chiến thắng Điện Biên Phủ diễn ra năm nào?",
+        answers: {
+            A: "1945",
+            B: "1954",
+            C: "1968",
+            D: "1975"
+        },
+        correct: "B",
+        points: 10,
+        difficulty: "easy"
+    },
+    {
+        id: 22,
+        question: "Động Phong Nha - Kẻ Bàng thuộc tỉnh nào?",
+        answers: {
+            A: "Quảng Trị",
+            B: "Quảng Bình",
+            C: "Hà Tĩnh",
+            D: "Nghệ An"
+        },
+        correct: "B",
+        points: 20,
+        difficulty: "medium"
+    },
+    {
+        id: 23,
+        question: "Văn Miếu - Quốc Tử Giám được xây dựng từ thời nào?",
+        answers: {
+            A: "Nhà Lý",
+            B: "Nhà Trần",
+            C: "Nhà Lê",
+            D: "Nhà Nguyễn"
+        },
+        correct: "A",
+        points: 30,
+        difficulty: "hard"
+    },
+    {
+        id: 24,
+        question: "Nhật Bản thuộc khu vực nào của châu Á?",
+        answers: {
+            A: "Đông Nam Á",
+            B: "Nam Á",
+            C: "Đông Á",
+            D: "Trung Á"
+        },
+        correct: "C",
+        points: 10,
+        difficulty: "easy"
     }
 ];
 
@@ -695,7 +1319,7 @@ const powerUpTypes = [
         type: "minus",
         icon: "💥",
         title: "Ôi Không!",
-        description: "Đội bạn bị trừ điểm!",
+        description: "Đội bạn bị trừ 5 điểm!",
         cssClass: "powerup-minus",
         effectType: "negative"
     },
@@ -705,6 +1329,30 @@ const powerUpTypes = [
         title: "Tráo Đổi Điểm!",
         description: "Điểm của bạn được tráo với đội khác!",
         cssClass: "powerup-swap",
+        effectType: "neutral"
+    },
+    {
+        type: "bonus",
+        icon: "🎁",
+        title: "Phần Thưởng!",
+        description: "Đội bạn được cộng thêm 10 điểm!",
+        cssClass: "powerup-bonus",
+        effectType: "positive"
+    },
+    {
+        type: "steal",
+        icon: "🦹",
+        title: "Cướp Điểm!",
+        description: "Lấy 5 điểm từ đội có điểm cao nhất!",
+        cssClass: "powerup-steal",
+        effectType: "positive"
+    },
+    {
+        type: "reset",
+        icon: "🎲",
+        title: "Xáo Trộn!",
+        description: "Tất cả các đội được xáo trộn điểm!",
+        cssClass: "powerup-reset",
         effectType: "neutral"
     }
 ];

@@ -124,6 +124,31 @@
                 </div>
             </div>
 
+            <!-- Nhập tên đội -->
+            <div class="team-names-section">
+                <h2>✏️ Đặt Tên Các Đội</h2>
+                <div id="team-names-inputs" class="team-names-grid">
+                    <!-- Các ô input sẽ được render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Chọn chế độ game -->
+            <div class="game-mode-selection">
+                <h2>🎮 Chọn Chế Độ Chơi</h2>
+                <div class="game-mode-buttons">
+                    <button class="game-mode-btn active" data-mode="classic">
+                        <span class="gm-icon">📚</span>
+                        <span class="gm-name">Kiến Thức</span>
+                        <span class="gm-desc">Chỉ câu hỏi, không có ô đặc biệt</span>
+                    </button>
+                    <button class="game-mode-btn" data-mode="powerup">
+                        <span class="gm-icon">🎲</span>
+                        <span class="gm-name">May Mắn</span>
+                        <span class="gm-desc">Có ô thưởng và phạt ngẫu nhiên</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Nút bắt đầu và quay lại -->
             <div class="quiz-actions">
                 <button id="start-game-btn" class="start-btn" disabled>
@@ -228,6 +253,19 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL XÁC NHẬN ==================== -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-content">
+            <div id="confirm-icon" class="confirm-icon">⚠️</div>
+            <h2 id="confirm-title">Xác nhận</h2>
+            <p id="confirm-message">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+            <div class="confirm-buttons">
+                <button id="confirm-cancel-btn" class="confirm-btn cancel">Hủy</button>
+                <button id="confirm-ok-btn" class="confirm-btn ok">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TRANG KẾT QUẢ ==================== -->
     <section id="result-screen" class="screen">
         <div class="container result-container">
@@ -279,6 +317,29 @@
 
             <button id="fc-back-menu-btn" class="secondary-btn">
                 ← Quay Lại Menu
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== TRANG FLASHCARD - CHỌN BỘ ==================== -->
+    <section id="flashcard-sets" class="screen">
+        <div class="container">
+            <div class="logo-section">
+                <div class="logo" id="fc-set-subject-icon">🌏</div>
+                <h1 class="title" id="fc-set-subject-name">Lịch sử & Địa lý</h1>
+                <p class="subtitle">Chọn bộ câu hỏi để ôn tập</p>
+            </div>
+
+            <!-- Danh sách bộ câu hỏi -->
+            <div class="fc-sets-list">
+                <h2>📦 Chọn Bộ Câu Hỏi (10 câu/bộ)</h2>
+                <div id="fc-sets" class="fc-sets-grid">
+                    <!-- Render bởi JS -->
+                </div>
+            </div>
+
+            <button id="fc-back-subjects-btn" class="secondary-btn">
+                ← Quay Lại Chọn Môn
             </button>
         </div>
     </section>

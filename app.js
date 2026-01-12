@@ -12,6 +12,7 @@ const gameState = {
     // Cài đặt game
     selectedSubject: null,
     numberOfTeams: 3,
+    gameMode: 'classic',        // 'classic' (chỉ câu hỏi) hoặc 'powerup' (có ô đặc biệt)
 
     // Trạng thái game
     currentTeam: 0,
@@ -32,6 +33,7 @@ const gameState = {
  */
 const fcState = {
     selectedSubject: null,      // Môn học được chọn
+    selectedSet: null,          // Bộ câu hỏi được chọn (1-5)
     cards: [],                  // Mảng các thẻ
     displayCards: [],           // Mảng thẻ đang hiển thị (có thể xáo trộn)
     currentIndex: 0,            // Index thẻ hiện tại
@@ -39,8 +41,25 @@ const fcState = {
 };
 
 // ==================== CÁC HẰNG SỐ ====================
-const TOTAL_TILES = 20;
-const POWERUP_COUNT = 4;
+const POWERUP_COUNT = 6;    // Số ô chức năng trong chế độ May Mắn
+
+// Số ô theo số đội (phải chia hết cho số đội)
+const TILES_BY_TEAM = {
+    2: 16,  // 2 đội = 16 ô (8 ô/đội)
+    3: 18,  // 3 đội = 18 ô (6 ô/đội)
+    4: 24   // 4 đội = 24 ô (6 ô/đội)
+};
+
+// Lấy tổng số ô theo số đội
+function getTotalTiles() {
+    return TILES_BY_TEAM[gameState.numberOfTeams] || 18;
+}
+
+// Màu sắc ngẫu nhiên cho các ô - tạo yếu tố bất ngờ
+const TILE_COLORS = [
+    'tile-blue', 'tile-green', 'tile-yellow', 'tile-red', 'tile-purple',
+    'tile-orange', 'tile-pink', 'tile-cyan', 'tile-teal', 'tile-indigo'
+];
 
 // ==================== DOM ELEMENTS ====================
 const elements = {
@@ -53,6 +72,8 @@ const elements = {
     homeScreen: document.getElementById('home-screen'),
     subjectBtns: document.querySelectorAll('.subject-btn'),
     teamBtns: document.querySelectorAll('.team-btn'),
+    teamNamesContainer: document.getElementById('team-names-inputs'),
+    gameModeBtns: document.querySelectorAll('.game-mode-btn'),
     startGameBtn: document.getElementById('start-game-btn'),
     backToMenuBtn: document.getElementById('back-to-menu-btn'),
 
@@ -86,6 +107,14 @@ const elements = {
     powerupEffect: document.getElementById('powerup-effect'),
     powerupContinueBtn: document.getElementById('powerup-continue-btn'),
 
+    // Confirm Modal
+    confirmModal: document.getElementById('confirm-modal'),
+    confirmIcon: document.getElementById('confirm-icon'),
+    confirmTitle: document.getElementById('confirm-title'),
+    confirmMessage: document.getElementById('confirm-message'),
+    confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
+    confirmOkBtn: document.getElementById('confirm-ok-btn'),
+
     // Result Screen
     resultScreen: document.getElementById('result-screen'),
     rankingList: document.getElementById('ranking-list'),
@@ -97,6 +126,13 @@ const elements = {
     fcHome: document.getElementById('flashcard-home'),
     fcSubjects: document.getElementById('fc-subjects'),
     fcBackMenuBtn: document.getElementById('fc-back-menu-btn'),
+
+    // Flashcard Sets
+    fcSetsScreen: document.getElementById('flashcard-sets'),
+    fcSetSubjectIcon: document.getElementById('fc-set-subject-icon'),
+    fcSetSubjectName: document.getElementById('fc-set-subject-name'),
+    fcSets: document.getElementById('fc-sets'),
+    fcBackSubjectsBtn: document.getElementById('fc-back-subjects-btn'),
 
     // Flashcard Study
     fcStudy: document.getElementById('flashcard-study'),
@@ -124,6 +160,7 @@ const elements = {
 function initApp() {
     console.log('📚 Học Tập Vui Vẻ đang khởi tạo...');
     setupEventListeners();
+    renderTeamNameInputs(); // Render ô nhập tên đội ban đầu
     console.log('✅ Ứng dụng đã sẵn sàng!');
 }
 
@@ -148,6 +185,10 @@ function setupEventListeners() {
         btn.addEventListener('click', () => selectTeamCount(btn));
     });
 
+    elements.gameModeBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectGameMode(btn));
+    });
+
     elements.startGameBtn.addEventListener('click', startGame);
 
     elements.backToMenuBtn.addEventListener('click', () => {
@@ -155,14 +196,29 @@ function setupEventListeners() {
     });
 
     // === QUIZ GAME ===
-    elements.backHomeBtn.addEventListener('click', () => {
-        if (confirm('Bạn có chắc muốn quay về? Tiến độ game sẽ bị mất!')) {
+    elements.backHomeBtn.addEventListener('click', async () => {
+        const confirmed = await showConfirm({
+            icon: '🏠',
+            title: 'Quay về trang chủ?',
+            message: 'Tiến độ game hiện tại sẽ bị mất. Bạn có chắc chắn muốn quay về?',
+            okText: 'Quay về',
+            cancelText: 'Ở lại',
+            danger: true
+        });
+        if (confirmed) {
             showScreen('home');
         }
     });
 
-    elements.endGameBtn.addEventListener('click', () => {
-        if (confirm('Bạn có chắc muốn kết thúc trận đấu?')) {
+    elements.endGameBtn.addEventListener('click', async () => {
+        const confirmed = await showConfirm({
+            icon: '🏁',
+            title: 'Kết thúc trận đấu?',
+            message: 'Bạn có chắc chắn muốn kết thúc trận đấu và xem kết quả?',
+            okText: 'Kết thúc',
+            cancelText: 'Tiếp tục chơi'
+        });
+        if (confirmed) {
             endGame();
         }
     });
@@ -193,9 +249,14 @@ function setupEventListeners() {
         showScreen('main-menu');
     });
 
+    // === FLASHCARD SETS ===
+    elements.fcBackSubjectsBtn.addEventListener('click', () => {
+        showScreen('flashcard-home');
+    });
+
     // === FLASHCARD STUDY ===
     elements.fcBackBtn.addEventListener('click', () => {
-        showScreen('flashcard-home');
+        showScreen('flashcard-sets');
     });
 
     elements.fcCard.addEventListener('click', toggleFlipCard);
@@ -218,6 +279,7 @@ function showScreen(screenName) {
     elements.gameScreen.classList.remove('active');
     elements.resultScreen.classList.remove('active');
     elements.fcHome.classList.remove('active');
+    elements.fcSetsScreen.classList.remove('active');
     elements.fcStudy.classList.remove('active');
 
     // Hiện màn hình được chọn
@@ -236,6 +298,9 @@ function showScreen(screenName) {
             break;
         case 'flashcard-home':
             elements.fcHome.classList.add('active');
+            break;
+        case 'flashcard-sets':
+            elements.fcSetsScreen.classList.add('active');
             break;
         case 'flashcard-study':
             elements.fcStudy.classList.add('active');
@@ -256,6 +321,52 @@ function selectTeamCount(btn) {
     elements.teamBtns.forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     gameState.numberOfTeams = parseInt(btn.dataset.teams);
+    renderTeamNameInputs(); // Cập nhật số ô nhập tên
+    playSound('click');
+}
+
+// ==================== QUIZ - NHẬP TÊN ĐỘI ====================
+/**
+ * Render các ô input nhập tên đội dựa trên số đội được chọn
+ */
+function renderTeamNameInputs() {
+    elements.teamNamesContainer.innerHTML = '';
+
+    for (let i = 0; i < gameState.numberOfTeams; i++) {
+        const inputGroup = document.createElement('div');
+        inputGroup.className = 'team-name-input-group';
+        inputGroup.innerHTML = `
+            <div class="team-color color-${i + 1}">${i + 1}</div>
+            <input
+                type="text"
+                class="team-name-input"
+                id="team-name-${i}"
+                placeholder="Nhập tên Đội ${i + 1}..."
+                maxlength="20"
+            >
+        `;
+        elements.teamNamesContainer.appendChild(inputGroup);
+    }
+}
+
+/**
+ * Lấy tên các đội từ input
+ * @returns {Array} Mảng tên các đội
+ */
+function getTeamNames() {
+    const names = [];
+    for (let i = 0; i < gameState.numberOfTeams; i++) {
+        const input = document.getElementById(`team-name-${i}`);
+        const name = input && input.value.trim() ? input.value.trim() : `Đội ${i + 1}`;
+        names.push(name);
+    }
+    return names;
+}
+
+function selectGameMode(btn) {
+    elements.gameModeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    gameState.gameMode = btn.dataset.mode;
     playSound('click');
 }
 
@@ -286,10 +397,12 @@ function initializeGame() {
 
 function initializeTeams() {
     gameState.teams = [];
+    const teamNames = getTeamNames(); // Lấy tên đội từ input
+
     for (let i = 0; i < gameState.numberOfTeams; i++) {
         gameState.teams.push({
             id: i,
-            name: `Đội ${i + 1}`,
+            name: teamNames[i],
             score: 0,
             correctAnswers: 0,
             wrongAnswers: 0
@@ -299,7 +412,23 @@ function initializeTeams() {
 
 function initializeTiles() {
     gameState.tiles = [];
-    const questions = getRandomQuestions(gameState.selectedSubject, TOTAL_TILES - POWERUP_COUNT);
+
+    // Lấy tổng số ô dựa trên số đội
+    const totalTiles = getTotalTiles();
+
+    // Số ô power-up phụ thuộc vào chế độ game
+    const powerupCount = gameState.gameMode === 'powerup' ? POWERUP_COUNT : 0;
+    const questionCount = totalTiles - powerupCount;
+
+    // Tạo mảng màu ngẫu nhiên cho tất cả các ô (nhân đôi để đủ màu)
+    const colorPool = [];
+    while (colorPool.length < totalTiles) {
+        colorPool.push(...TILE_COLORS);
+    }
+    const shuffledColors = shuffleArray(colorPool);
+
+    // Lấy câu hỏi ngẫu nhiên
+    const questions = getRandomQuestions(gameState.selectedSubject, questionCount);
 
     questions.forEach((q, index) => {
         gameState.tiles.push({
@@ -307,20 +436,23 @@ function initializeTiles() {
             type: 'question',
             question: q,
             opened: false,
-            cssClass: 'question'
+            cssClass: shuffledColors[index % shuffledColors.length]
         });
     });
 
-    const powerups = shuffleArray([...powerUpTypes]);
-    for (let i = 0; i < POWERUP_COUNT; i++) {
-        const powerup = powerups[i % powerups.length];
-        gameState.tiles.push({
-            id: TOTAL_TILES - POWERUP_COUNT + i,
-            type: 'powerup',
-            powerup: powerup,
-            opened: false,
-            cssClass: powerup.cssClass
-        });
+    // Chỉ thêm power-up nếu ở chế độ "May Mắn"
+    if (gameState.gameMode === 'powerup') {
+        const powerups = shuffleArray([...powerUpTypes]);
+        for (let i = 0; i < powerupCount; i++) {
+            const powerup = powerups[i % powerups.length];
+            gameState.tiles.push({
+                id: questionCount + i,
+                type: 'powerup',
+                powerup: powerup,
+                opened: false,
+                cssClass: shuffledColors[(questionCount + i) % shuffledColors.length]
+            });
+        }
     }
 
     gameState.tiles = shuffleArray(gameState.tiles);
@@ -512,6 +644,33 @@ function showPowerupModal(tile) {
             }
             playSound('powerup');
             break;
+        case 'bonus':
+            currentTeam.score += 10;
+            effectText = `${currentTeam.name} được cộng 10 điểm!`;
+            playSound('powerup');
+            break;
+        case 'steal':
+            // Tìm đội có điểm cao nhất (không phải đội hiện tại)
+            const opponents = gameState.teams.filter((t, i) => i !== gameState.currentTeam);
+            if (opponents.length > 0) {
+                const highestTeam = opponents.reduce((max, t) => t.score > max.score ? t : max, opponents[0]);
+                const stealAmount = Math.min(5, highestTeam.score);
+                highestTeam.score -= stealAmount;
+                currentTeam.score += stealAmount;
+                effectText = `${currentTeam.name} cướp ${stealAmount} điểm từ ${highestTeam.name}!`;
+            }
+            playSound('powerup');
+            break;
+        case 'reset':
+            // Xáo trộn điểm giữa các đội
+            const scores = gameState.teams.map(t => t.score);
+            const shuffledScores = shuffleArray([...scores]);
+            gameState.teams.forEach((t, i) => {
+                t.score = shuffledScores[i];
+            });
+            effectText = `Điểm của tất cả các đội đã được xáo trộn!`;
+            playSound('powerup');
+            break;
     }
 
     elements.powerupEffect.textContent = effectText;
@@ -537,7 +696,7 @@ function nextTeam() {
 }
 
 function checkGameEnd() {
-    if (gameState.tilesOpened >= TOTAL_TILES) {
+    if (gameState.tilesOpened >= getTotalTiles()) {
         endGame();
     }
 }
@@ -612,6 +771,13 @@ function resetGameState() {
             btn.classList.add('active');
         }
     });
+    elements.gameModeBtns.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.mode === 'classic') {
+            btn.classList.add('active');
+        }
+    });
+    gameState.gameMode = 'classic';
     elements.startGameBtn.disabled = true;
 }
 
@@ -626,25 +792,62 @@ function renderFcSubjects() {
             <span class="fc-subject-icon">${subject.icon}</span>
             <div class="fc-subject-info">
                 <h3>${subject.name}</h3>
-                <p>${getFlashcardCount(subject.id)} thẻ</p>
+                <p>${getFlashcardCount(subject.id)} thẻ · ${getSetCount(subject.id)} bộ</p>
             </div>
         `;
-        card.addEventListener('click', () => startFlashcardStudy(subject));
+        card.addEventListener('click', () => showFlashcardSets(subject));
         elements.fcSubjects.appendChild(card);
     });
 }
 
-// ==================== FLASHCARD - BẮT ĐẦU HỌC ====================
-function startFlashcardStudy(subject) {
+// ==================== FLASHCARD - HIỂN THỊ DANH SÁCH BỘ ====================
+function showFlashcardSets(subject) {
     fcState.selectedSubject = subject;
-    fcState.cards = getFlashcards(subject.id);
+
+    // Cập nhật header
+    elements.fcSetSubjectIcon.textContent = subject.icon;
+    elements.fcSetSubjectName.textContent = subject.name;
+
+    // Render danh sách bộ
+    renderFcSets();
+    showScreen('flashcard-sets');
+}
+
+// ==================== FLASHCARD - RENDER DANH SÁCH BỘ ====================
+function renderFcSets() {
+    elements.fcSets.innerHTML = '';
+    const subject = fcState.selectedSubject;
+    const setCount = getSetCount(subject.id);
+
+    for (let i = 1; i <= setCount; i++) {
+        const progress = getSetProgress(subject.id, i);
+        const card = document.createElement('button');
+        card.className = 'fc-set-card';
+        card.innerHTML = `
+            <div class="fc-set-number">${i}</div>
+            <div class="fc-set-label">Bộ ${i}</div>
+            <div class="fc-set-progress">
+                <span class="mastered">✓${progress.mastered}</span>
+                <span class="review">↻${progress.review}</span>
+            </div>
+        `;
+        card.addEventListener('click', () => startFlashcardStudy(i));
+        elements.fcSets.appendChild(card);
+    }
+}
+
+// ==================== FLASHCARD - BẮT ĐẦU HỌC ====================
+function startFlashcardStudy(setNumber) {
+    const subject = fcState.selectedSubject;
+    fcState.selectedSet = setNumber;
+    fcState.cards = getFlashcards(subject.id, setNumber);
     fcState.displayCards = [...fcState.cards];
     fcState.currentIndex = 0;
     fcState.isFlipped = false;
 
     // Cập nhật header
     elements.fcSubjectIcon.textContent = subject.icon;
-    elements.fcSubjectName.textContent = subject.name;
+    elements.fcSubjectName.textContent = `${subject.name} - Bộ ${setNumber}`;
 
     // Render và chuyển màn hình
     renderFcCard();
@@ -756,8 +959,8 @@ function fcMarkCard(status) {
         originalCard.status = status;
     }
 
-    // Lưu vào localStorage
-    saveFlashcards(fcState.selectedSubject.id, fcState.cards);
+    // Lưu vào localStorage (với setNumber)
+    saveFlashcards(fcState.selectedSubject.id, fcState.selectedSet, fcState.cards);
 
     // Chuyển thẻ tiếp theo nếu có
     if (fcState.currentIndex < fcState.displayCards.length - 1) {
@@ -777,11 +980,27 @@ function fcShuffleCards() {
 }
 
 // ==================== FLASHCARD - ĐẶT LẠI ====================
-function fcResetCards() {
-    fcState.displayCards = [...fcState.cards];
-    fcState.currentIndex = 0;
-    renderFcCard();
-    playSound('click');
+async function fcResetCards() {
+    const confirmed = await showConfirm({
+        icon: '↺',
+        title: 'Đặt lại tiến độ?',
+        message: 'Tất cả thẻ trong bộ này sẽ trở về trạng thái "Chưa học". Bạn có chắc chắn?',
+        okText: 'Đặt lại',
+        cancelText: 'Hủy',
+        danger: true
+    });
+
+    if (confirmed) {
+        // Reset trong localStorage
+        resetFlashcards(fcState.selectedSubject.id, fcState.selectedSet);
+
+        // Lấy lại dữ liệu gốc
+        fcState.cards = getFlashcards(fcState.selectedSubject.id, fcState.selectedSet);
+        fcState.displayCards = [...fcState.cards];
+        fcState.currentIndex = 0;
+        renderFcCard();
+        playSound('click');
+    }
 }
 
 // ==================== ÂM THANH ====================
@@ -844,6 +1063,68 @@ function playSound(type) {
     } catch (e) {
         // Bỏ qua nếu không hỗ trợ
     }
+}
+
+// ==================== MODAL XÁC NHẬN TÙY CHỈNH ====================
+/**
+ * Hiển thị modal xác nhận tùy chỉnh
+ * @param {Object} options - Các tùy chọn
+ * @param {string} options.title - Tiêu đề modal
+ * @param {string} options.message - Nội dung thông báo
+ * @param {string} options.icon - Emoji icon (mặc định: ⚠️)
+ * @param {string} options.okText - Text nút OK (mặc định: Đồng ý)
+ * @param {string} options.cancelText - Text nút Cancel (mặc định: Hủy)
+ * @param {boolean} options.danger - Nút OK màu đỏ (mặc định: false)
+ * @returns {Promise<boolean>} - true nếu nhấn OK, false nếu nhấn Cancel
+ */
+function showConfirm(options = {}) {
+    return new Promise((resolve) => {
+        const {
+            title = 'Xác nhận',
+            message = 'Bạn có chắc chắn?',
+            icon = '⚠️',
+            okText = 'Đồng ý',
+            cancelText = 'Hủy',
+            danger = false
+        } = options;
+
+        // Cập nhật nội dung modal
+        elements.confirmIcon.textContent = icon;
+        elements.confirmTitle.textContent = title;
+        elements.confirmMessage.textContent = message;
+        elements.confirmOkBtn.textContent = okText;
+        elements.confirmCancelBtn.textContent = cancelText;
+
+        // Thêm/xóa class danger cho nút OK
+        if (danger) {
+            elements.confirmOkBtn.classList.add('danger');
+        } else {
+            elements.confirmOkBtn.classList.remove('danger');
+        }
+
+        // Hiển thị modal
+        elements.confirmModal.classList.add('active');
+
+        // Xử lý sự kiện
+        const handleOk = () => {
+            cleanup();
+            resolve(true);
+        };
+
+        const handleCancel = () => {
+            cleanup();
+            resolve(false);
+        };
+
+        const cleanup = () => {
+            elements.confirmModal.classList.remove('active');
+            elements.confirmOkBtn.removeEventListener('click', handleOk);
+            elements.confirmCancelBtn.removeEventListener('click', handleCancel);
+        };
+
+        elements.confirmOkBtn.addEventListener('click', handleOk);
+        elements.confirmCancelBtn.addEventListener('click', handleCancel);
+    });
 }
 
 // ==================== KHỞI CHẠY ỨNG DỤNG ====================
