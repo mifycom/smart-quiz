@@ -358,6 +358,7 @@ function getFlashcards(subjectId, setNumber = null) {
 function saveFlashcards(subjectId, setNumber, cards) {
     const key = setNumber ? `flashcards_${subjectId}_set${setNumber}` : `flashcards_${subjectId}`;
     localStorage.setItem(key, JSON.stringify(cards));
+    console.log(`💾 Đã lưu ${key}:`, cards.filter(c => c.status !== 'pending').length, 'thẻ đã học');
 }
 
 /**

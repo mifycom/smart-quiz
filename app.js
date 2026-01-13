@@ -14,6 +14,9 @@ const gameState = {
     numberOfTeams: 3,
     gameMode: 'classic',        // 'classic' (chỉ câu hỏi) hoặc 'powerup' (có ô đặc biệt)
 
+    // Wizard step (1-4)
+    wizardStep: 1,
+
     // Trạng thái game
     currentTeam: 0,
     teams: [],
@@ -43,8 +46,9 @@ const fcState = {
 // ==================== CÁC HẰNG SỐ ====================
 const POWERUP_COUNT = 6;    // Số ô chức năng trong chế độ May Mắn
 
-// Số ô theo số đội (phải chia hết cho số đội)
+// Số ô theo số đội/người chơi
 const TILES_BY_TEAM = {
+    1: 12,  // Solo = 12 ô
     2: 16,  // 2 đội = 16 ô (8 ô/đội)
     3: 18,  // 3 đội = 18 ô (6 ô/đội)
     4: 24   // 4 đội = 24 ô (6 ô/đội)
@@ -173,7 +177,17 @@ function setupEventListeners() {
     });
 
     elements.quizModeBtn.addEventListener('click', () => {
+        resetWizard();
         showScreen('home');
+    });
+
+    // === WIZARD NAVIGATION ===
+    document.querySelectorAll('.wizard-prev').forEach(btn => {
+        btn.addEventListener('click', wizardPrev);
+    });
+
+    document.querySelectorAll('.wizard-next').forEach(btn => {
+        btn.addEventListener('click', wizardNext);
     });
 
     // === QUIZ HOME ===
@@ -192,6 +206,7 @@ function setupEventListeners() {
     elements.startGameBtn.addEventListener('click', startGame);
 
     elements.backToMenuBtn.addEventListener('click', () => {
+        resetWizard();
         showScreen('main-menu');
     });
 
@@ -256,6 +271,8 @@ function setupEventListeners() {
 
     // === FLASHCARD STUDY ===
     elements.fcBackBtn.addEventListener('click', () => {
+        // Render lại danh sách bộ để cập nhật tiến độ
+        renderFcSets();
         showScreen('flashcard-sets');
     });
 
@@ -308,13 +325,91 @@ function showScreen(screenName) {
     }
 }
 
+// ==================== WIZARD - ĐIỀU KHIỂN CÁC BƯỚC ====================
+/**
+ * Chuyển đến bước wizard được chỉ định
+ */
+function goToWizardStep(step) {
+    gameState.wizardStep = step;
+
+    // Cập nhật progress bar
+    document.querySelectorAll('.wizard-step').forEach((el, index) => {
+        const stepNum = index + 1;
+        el.classList.remove('active', 'completed');
+        if (stepNum < step) {
+            el.classList.add('completed');
+        } else if (stepNum === step) {
+            el.classList.add('active');
+        }
+    });
+
+    // Cập nhật các đường nối
+    document.querySelectorAll('.wizard-line').forEach((line, index) => {
+        if (index < step - 1) {
+            line.classList.add('completed');
+        } else {
+            line.classList.remove('completed');
+        }
+    });
+
+    // Hiện nội dung tương ứng
+    document.querySelectorAll('.wizard-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    const activeContent = document.querySelector(`.wizard-content.step-${step}`);
+    if (activeContent) {
+        activeContent.classList.add('active');
+    }
+
+    playSound('click');
+}
+
+/**
+ * Chuyển sang bước tiếp theo
+ */
+function wizardNext() {
+    if (gameState.wizardStep < 4) {
+        goToWizardStep(gameState.wizardStep + 1);
+    }
+}
+
+/**
+ * Quay lại bước trước
+ */
+function wizardPrev() {
+    if (gameState.wizardStep > 1) {
+        goToWizardStep(gameState.wizardStep - 1);
+    }
+}
+
+/**
+ * Reset wizard về bước 1
+ */
+function resetWizard() {
+    gameState.wizardStep = 1;
+    gameState.selectedSubject = null;
+    gameState.numberOfTeams = 3;
+    gameState.gameMode = 'classic';
+
+    // Reset UI
+    elements.subjectBtns.forEach(b => b.classList.remove('selected'));
+    elements.teamBtns.forEach(b => b.classList.remove('active'));
+    elements.gameModeBtns.forEach(b => {
+        b.classList.remove('active');
+        if (b.dataset.mode === 'classic') b.classList.add('active');
+    });
+
+    goToWizardStep(1);
+}
+
 // ==================== QUIZ - XỬ LÝ TRANG CHỦ ====================
 function selectSubject(btn) {
     elements.subjectBtns.forEach(b => b.classList.remove('selected'));
     btn.classList.add('selected');
     gameState.selectedSubject = btn.dataset.subject;
-    updateStartButton();
-    playSound('click');
+
+    // Tự động chuyển sang bước 2
+    setTimeout(() => wizardNext(), 300);
 }
 
 function selectTeamCount(btn) {
@@ -322,16 +417,40 @@ function selectTeamCount(btn) {
     btn.classList.add('active');
     gameState.numberOfTeams = parseInt(btn.dataset.teams);
     renderTeamNameInputs(); // Cập nhật số ô nhập tên
-    playSound('click');
+
+    // Tự động chuyển sang bước 3
+    setTimeout(() => wizardNext(), 300);
 }
 
-// ==================== QUIZ - NHẬP TÊN ĐỘI ====================
+// ==================== QUIZ - NHẬP TÊN ĐỘI/NGƯỜI CHƠI ====================
 /**
- * Render các ô input nhập tên đội dựa trên số đội được chọn
+ * Render các ô input nhập tên dựa trên số đội/người chơi được chọn
  */
 function renderTeamNameInputs() {
     elements.teamNamesContainer.innerHTML = '';
+    const teamNamesTitle = document.getElementById('team-names-title');
 
+    // Chế độ Solo
+    if (gameState.numberOfTeams === 1) {
+        if (teamNamesTitle) teamNamesTitle.textContent = '✏️ Tên Người Chơi';
+        const inputGroup = document.createElement('div');
+        inputGroup.className = 'team-name-input-group solo-input';
+        inputGroup.innerHTML = `
+            <div class="team-color color-solo">🎯</div>
+            <input
+                type="text"
+                class="team-name-input"
+                id="team-name-0"
+                placeholder="Nhập tên của bạn..."
+                maxlength="20"
+            >
+        `;
+        elements.teamNamesContainer.appendChild(inputGroup);
+        return;
+    }
+
+    // Chế độ đội
+    if (teamNamesTitle) teamNamesTitle.textContent = '✏️ Đặt Tên Các Đội';
     for (let i = 0; i < gameState.numberOfTeams; i++) {
         const inputGroup = document.createElement('div');
         inputGroup.className = 'team-name-input-group';
@@ -350,11 +469,21 @@ function renderTeamNameInputs() {
 }
 
 /**
- * Lấy tên các đội từ input
- * @returns {Array} Mảng tên các đội
+ * Lấy tên các đội/người chơi từ input
+ * @returns {Array} Mảng tên
  */
 function getTeamNames() {
     const names = [];
+
+    // Chế độ Solo
+    if (gameState.numberOfTeams === 1) {
+        const input = document.getElementById('team-name-0');
+        const name = input && input.value.trim() ? input.value.trim() : 'Người chơi';
+        names.push(name);
+        return names;
+    }
+
+    // Chế độ đội
     for (let i = 0; i < gameState.numberOfTeams; i++) {
         const input = document.getElementById(`team-name-${i}`);
         const name = input && input.value.trim() ? input.value.trim() : `Đội ${i + 1}`;
@@ -370,15 +499,81 @@ function selectGameMode(btn) {
     playSound('click');
 }
 
-function updateStartButton() {
-    elements.startGameBtn.disabled = !gameState.selectedSubject;
-}
-
 // ==================== QUIZ - BẮT ĐẦU GAME ====================
+/**
+ * Kiểm tra điều kiện và bắt đầu game
+ * Nếu chưa đủ điều kiện, hiển thị lý do
+ */
 function startGame() {
+    const requirements = [];
+
+    // Kiểm tra đã chọn môn học chưa
+    if (!gameState.selectedSubject) {
+        requirements.push({
+            icon: '📚',
+            text: 'Chưa chọn môn học',
+            action: () => goToWizardStep(1)
+        });
+    }
+
+    // Kiểm tra đã chọn số đội chưa (mặc định là 3, nên luôn có giá trị)
+    // Nhưng ta kiểm tra xem người dùng đã chủ động chọn chưa
+    const hasTeamSelection = document.querySelector('.team-btn.active') !== null;
+    if (!hasTeamSelection) {
+        requirements.push({
+            icon: '👥',
+            text: 'Chưa chọn số đội/chế độ chơi',
+            action: () => goToWizardStep(2)
+        });
+    }
+
+    // Nếu có yêu cầu chưa hoàn thành, hiển thị
+    if (requirements.length > 0) {
+        showStartRequirements(requirements);
+        playSound('wrong');
+        return;
+    }
+
+    // Đủ điều kiện - bắt đầu game
+    hideStartRequirements();
     showScreen('game');
     initializeGame();
     playSound('start');
+}
+
+/**
+ * Hiển thị các yêu cầu chưa hoàn thành
+ */
+function showStartRequirements(requirements) {
+    const container = document.getElementById('start-requirements');
+    if (!container) return;
+
+    container.innerHTML = `
+        <div class="requirements-header">
+            <span class="requirements-icon">⚠️</span>
+            <span class="requirements-title">Chưa đủ điều kiện bắt đầu</span>
+        </div>
+        <ul class="requirements-list">
+            ${requirements.map(req => `
+                <li class="requirement-item" onclick="(${req.action.toString()})()">
+                    <span class="req-icon">${req.icon}</span>
+                    <span class="req-text">${req.text}</span>
+                    <span class="req-action">Chọn ngay →</span>
+                </li>
+            `).join('')}
+        </ul>
+    `;
+    container.classList.remove('hidden');
+}
+
+/**
+ * Ẩn thông báo yêu cầu
+ */
+function hideStartRequirements() {
+    const container = document.getElementById('start-requirements');
+    if (container) {
+        container.classList.add('hidden');
+    }
 }
 
 function initializeGame() {
@@ -471,11 +666,32 @@ function updateGameHeader() {
 
 function updateCurrentTeamDisplay() {
     const team = gameState.teams[gameState.currentTeam];
-    elements.currentTeamName.textContent = team.name;
+    // Ẩn phần "Lượt của" nếu chơi solo
+    const currentTeamEl = document.querySelector('.current-team');
+    if (gameState.numberOfTeams === 1) {
+        currentTeamEl.innerHTML = `🎯 <span id="current-team-name">${team.name}</span>`;
+    } else {
+        currentTeamEl.innerHTML = `Lượt của: <span id="current-team-name">${team.name}</span>`;
+    }
 }
 
 function renderScoreboard() {
     elements.teamScores.innerHTML = '';
+
+    // Chế độ Solo - hiển thị điểm đơn giản
+    if (gameState.numberOfTeams === 1) {
+        const team = gameState.teams[0];
+        const card = document.createElement('div');
+        card.className = 'team-score-card solo-score active-turn';
+        card.innerHTML = `
+            <div class="team-name">🎯 Điểm của bạn</div>
+            <div class="team-points">${team.score}</div>
+        `;
+        elements.teamScores.appendChild(card);
+        return;
+    }
+
+    // Chế độ đội
     gameState.teams.forEach((team, index) => {
         const card = document.createElement('div');
         card.className = `team-score-card team-${index + 1}`;
@@ -613,66 +829,104 @@ function closeQuestionModal() {
 function showPowerupModal(tile) {
     const powerup = tile.powerup;
     const currentTeam = gameState.teams[gameState.currentTeam];
+    const isSolo = gameState.numberOfTeams === 1;
 
     elements.powerupIcon.textContent = powerup.icon;
     elements.powerupTitle.textContent = powerup.title;
-    elements.powerupDescription.textContent = powerup.description;
 
     let effectText = '';
     let effectClass = powerup.effectType;
+    let description = powerup.description;
 
     switch (powerup.type) {
         case 'double':
             const doubledPoints = currentTeam.score;
             currentTeam.score *= 2;
-            effectText = `${currentTeam.name}: ${doubledPoints} → ${currentTeam.score} điểm!`;
+            effectText = isSolo
+                ? `Điểm: ${doubledPoints} → ${currentTeam.score}!`
+                : `${currentTeam.name}: ${doubledPoints} → ${currentTeam.score} điểm!`;
             playSound('powerup');
             break;
         case 'minus':
             currentTeam.score = Math.max(0, currentTeam.score - 5);
-            effectText = `${currentTeam.name} bị trừ 5 điểm!`;
+            effectText = isSolo
+                ? `Bạn bị trừ 5 điểm!`
+                : `${currentTeam.name} bị trừ 5 điểm!`;
             playSound('wrong');
             break;
         case 'swap':
-            const otherTeams = gameState.teams.filter((t, i) => i !== gameState.currentTeam);
-            if (otherTeams.length > 0) {
-                const randomTeam = otherTeams[Math.floor(Math.random() * otherTeams.length)];
-                const tempScore = currentTeam.score;
-                currentTeam.score = randomTeam.score;
-                randomTeam.score = tempScore;
-                effectText = `${currentTeam.name} tráo điểm với ${randomTeam.name}!`;
+            // Solo: chuyển thành bonus thay vì swap
+            if (isSolo) {
+                currentTeam.score += 5;
+                description = 'May mắn! Bạn được cộng 5 điểm!';
+                effectText = '+5 điểm!';
+                effectClass = 'positive';
+            } else {
+                const otherTeams = gameState.teams.filter((t, i) => i !== gameState.currentTeam);
+                if (otherTeams.length > 0) {
+                    const randomTeam = otherTeams[Math.floor(Math.random() * otherTeams.length)];
+                    const tempScore = currentTeam.score;
+                    currentTeam.score = randomTeam.score;
+                    randomTeam.score = tempScore;
+                    effectText = `${currentTeam.name} tráo điểm với ${randomTeam.name}!`;
+                }
             }
             playSound('powerup');
             break;
         case 'bonus':
             currentTeam.score += 10;
-            effectText = `${currentTeam.name} được cộng 10 điểm!`;
+            effectText = isSolo
+                ? `+10 điểm!`
+                : `${currentTeam.name} được cộng 10 điểm!`;
             playSound('powerup');
             break;
         case 'steal':
-            // Tìm đội có điểm cao nhất (không phải đội hiện tại)
-            const opponents = gameState.teams.filter((t, i) => i !== gameState.currentTeam);
-            if (opponents.length > 0) {
-                const highestTeam = opponents.reduce((max, t) => t.score > max.score ? t : max, opponents[0]);
-                const stealAmount = Math.min(5, highestTeam.score);
-                highestTeam.score -= stealAmount;
-                currentTeam.score += stealAmount;
-                effectText = `${currentTeam.name} cướp ${stealAmount} điểm từ ${highestTeam.name}!`;
+            // Solo: chuyển thành bonus thay vì steal
+            if (isSolo) {
+                currentTeam.score += 5;
+                description = 'May mắn! Bạn được cộng 5 điểm!';
+                effectText = '+5 điểm!';
+                effectClass = 'positive';
+            } else {
+                const opponents = gameState.teams.filter((t, i) => i !== gameState.currentTeam);
+                if (opponents.length > 0) {
+                    const highestTeam = opponents.reduce((max, t) => t.score > max.score ? t : max, opponents[0]);
+                    const stealAmount = Math.min(5, highestTeam.score);
+                    highestTeam.score -= stealAmount;
+                    currentTeam.score += stealAmount;
+                    effectText = `${currentTeam.name} cướp ${stealAmount} điểm từ ${highestTeam.name}!`;
+                }
             }
             playSound('powerup');
             break;
         case 'reset':
-            // Xáo trộn điểm giữa các đội
-            const scores = gameState.teams.map(t => t.score);
-            const shuffledScores = shuffleArray([...scores]);
-            gameState.teams.forEach((t, i) => {
-                t.score = shuffledScores[i];
-            });
-            effectText = `Điểm của tất cả các đội đã được xáo trộn!`;
+            // Solo: random bonus hoặc penalty
+            if (isSolo) {
+                const randomBonus = Math.random() > 0.5;
+                if (randomBonus) {
+                    currentTeam.score += 8;
+                    description = 'May mắn! Bạn được cộng 8 điểm!';
+                    effectText = '+8 điểm!';
+                    effectClass = 'positive';
+                } else {
+                    currentTeam.score = Math.max(0, currentTeam.score - 3);
+                    description = 'Không may! Bạn bị trừ 3 điểm!';
+                    effectText = '-3 điểm!';
+                    effectClass = 'negative';
+                }
+            } else {
+                const scores = gameState.teams.map(t => t.score);
+                const shuffledScores = shuffleArray([...scores]);
+                gameState.teams.forEach((t, i) => {
+                    t.score = shuffledScores[i];
+                });
+                effectText = `Điểm của tất cả các đội đã được xáo trộn!`;
+            }
             playSound('powerup');
             break;
     }
 
+    elements.powerupDescription.textContent = description;
     elements.powerupEffect.textContent = effectText;
     elements.powerupEffect.className = `powerup-effect ${effectClass}`;
     renderScoreboard();
@@ -690,6 +944,10 @@ function closePowerupModal() {
 
 // ==================== QUIZ - QUẢN LÝ LƯỢT CHƠI ====================
 function nextTeam() {
+    // Solo mode - không cần chuyển lượt
+    if (gameState.numberOfTeams === 1) {
+        return;
+    }
     gameState.currentTeam = (gameState.currentTeam + 1) % gameState.numberOfTeams;
     updateCurrentTeamDisplay();
     renderScoreboard();
@@ -710,8 +968,46 @@ function endGame() {
 }
 
 function renderRanking() {
-    const sortedTeams = [...gameState.teams].sort((a, b) => b.score - a.score);
     elements.rankingList.innerHTML = '';
+
+    // Chế độ Solo - hiển thị kết quả cá nhân
+    if (gameState.numberOfTeams === 1) {
+        const team = gameState.teams[0];
+        const rankItem = document.createElement('div');
+        rankItem.className = 'ranking-item solo-result rank-1';
+
+        // Đánh giá dựa trên tỷ lệ đúng
+        const accuracy = gameState.totalQuestions > 0
+            ? Math.round((gameState.correctAnswers / gameState.totalQuestions) * 100)
+            : 0;
+        let badge = '🎯';
+        let message = '';
+        if (accuracy >= 90) {
+            badge = '🏆';
+            message = 'Xuất sắc!';
+        } else if (accuracy >= 70) {
+            badge = '🌟';
+            message = 'Giỏi lắm!';
+        } else if (accuracy >= 50) {
+            badge = '👍';
+            message = 'Khá tốt!';
+        } else {
+            badge = '💪';
+            message = 'Cố gắng hơn nhé!';
+        }
+
+        rankItem.innerHTML = `
+            <div class="rank-badge">${badge}</div>
+            <div class="ranking-team-name">${team.name}</div>
+            <div class="ranking-score">${team.score} điểm</div>
+            <div class="solo-message">${message}</div>
+        `;
+        elements.rankingList.appendChild(rankItem);
+        return;
+    }
+
+    // Chế độ đội - hiển thị bảng xếp hạng
+    const sortedTeams = [...gameState.teams].sort((a, b) => b.score - a.score);
 
     sortedTeams.forEach((team, index) => {
         const rankItem = document.createElement('div');
@@ -778,7 +1074,8 @@ function resetGameState() {
         }
     });
     gameState.gameMode = 'classic';
-    elements.startGameBtn.disabled = true;
+    // Ẩn thông báo yêu cầu nếu có
+    hideStartRequirements();
 }
 
 // ==================== FLASHCARD - RENDER DANH SÁCH MÔN ====================
@@ -822,14 +1119,39 @@ function renderFcSets() {
     for (let i = 1; i <= setCount; i++) {
         const progress = getSetProgress(subject.id, i);
         const card = document.createElement('button');
-        card.className = 'fc-set-card';
+
+        // Tính phần trăm hoàn thành (chỉ tính mastered)
+        const percent = Math.round((progress.mastered / progress.total) * 100);
+
+        // Xác định trạng thái của bộ
+        let statusClass = 'not-started';
+        let statusText = 'Chưa học';
+        let statusIcon = '📖';
+
+        if (progress.mastered === progress.total) {
+            statusClass = 'completed';
+            statusText = 'Hoàn thành';
+            statusIcon = '🏆';
+        } else if (progress.mastered > 0 || progress.review > 0) {
+            statusClass = 'in-progress';
+            statusText = 'Đang học';
+            statusIcon = '📝';
+        }
+
+        card.className = `fc-set-card set-${i} ${statusClass}`;
         card.innerHTML = `
+            <div class="fc-set-status-badge">${statusIcon}</div>
             <div class="fc-set-number">${i}</div>
             <div class="fc-set-label">Bộ ${i}</div>
-            <div class="fc-set-progress">
-                <span class="mastered">✓${progress.mastered}</span>
-                <span class="review">↻${progress.review}</span>
+            <div class="fc-set-progress-bar">
+                <div class="fc-set-progress-fill" style="width: ${percent}%"></div>
             </div>
+            <div class="fc-set-stats">
+                <span class="mastered">✓ ${progress.mastered}</span>
+                <span class="review">↻ ${progress.review}</span>
+                <span class="pending">○ ${progress.pending}</span>
+            </div>
+            <div class="fc-set-status">${statusText}</div>
         `;
         card.addEventListener('click', () => startFlashcardStudy(i));
         elements.fcSets.appendChild(card);

@@ -12,6 +12,12 @@
     <!-- ==================== MENU CHÍNH ==================== -->
     <section id="main-menu" class="screen active">
         <div class="container">
+            <!-- Thông tin tác giả -->
+            <div class="author-header">
+                <p class="school-name">Trường THCS Trần Duy Hưng</p>
+                <p class="team-name">Nhóm STEM 7A0 - 7A5 - 7A11</p>
+            </div>
+
             <!-- Logo và tiêu đề -->
             <div class="logo-section">
                 <div class="logo">📚</div>
@@ -41,7 +47,7 @@
                             <ul class="mode-features">
                                 <li>Lật thẻ để học</li>
                                 <li>Theo dõi tiến độ</li>
-                                <li>120+ thẻ ghi nhớ</li>
+                                <li>200 thẻ ghi nhớ</li>
                             </ul>
                             <div class="mode-action">Bắt đầu học →</div>
                         </div>
@@ -76,7 +82,7 @@
 
             <!-- Footer -->
             <div class="menu-footer">
-                <p>Phiên bản 2.0 - Dành cho học sinh lớp 7</p>
+                <p>Phiên bản 0.2</p>
             </div>
         </div>
     </section>
@@ -85,78 +91,120 @@
     <section id="home-screen" class="screen">
         <div class="container">
             <!-- Logo và tiêu đề -->
-            <div class="logo-section">
+            <div class="logo-section small">
                 <div class="logo">🎯</div>
                 <h1 class="title">Smart Quiz</h1>
-                <p class="subtitle">Cuộc Thi STEM - Lớp 7</p>
             </div>
 
-            <!-- Chọn môn học -->
-            <div class="subject-selection">
-                <h2>📚 Chọn Môn Học</h2>
-                <div class="subject-grid">
-                    <button class="subject-btn" data-subject="math">
-                        <span class="subject-icon">🔢</span>
-                        <span class="subject-name">Toán Học</span>
-                    </button>
-                    <button class="subject-btn" data-subject="science">
-                        <span class="subject-icon">🔬</span>
-                        <span class="subject-name">Khoa Học Tự Nhiên</span>
-                    </button>
-                    <button class="subject-btn" data-subject="english">
-                        <span class="subject-icon">🌍</span>
-                        <span class="subject-name">Tiếng Anh</span>
-                    </button>
-                    <button class="subject-btn" data-subject="history">
-                        <span class="subject-icon">📜</span>
-                        <span class="subject-name">Lịch Sử & Địa Lý</span>
-                    </button>
+            <!-- Thanh tiến độ các bước -->
+            <div class="wizard-progress">
+                <div class="wizard-step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Môn học</div>
+                </div>
+                <div class="wizard-line"></div>
+                <div class="wizard-step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Số đội</div>
+                </div>
+                <div class="wizard-line"></div>
+                <div class="wizard-step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Đặt tên</div>
+                </div>
+                <div class="wizard-line"></div>
+                <div class="wizard-step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Bắt đầu</div>
                 </div>
             </div>
 
-            <!-- Chọn số đội chơi -->
-            <div class="team-selection">
-                <h2>👥 Chọn Số Đội Chơi</h2>
-                <div class="team-buttons">
-                    <button class="team-btn" data-teams="2">2 Đội</button>
-                    <button class="team-btn active" data-teams="3">3 Đội</button>
-                    <button class="team-btn" data-teams="4">4 Đội</button>
+            <!-- BƯỚC 1: Chọn môn học -->
+            <div class="wizard-content step-1 active">
+                <div class="subject-selection">
+                    <h2>📚 Chọn Môn Học</h2>
+                    <div class="subject-grid">
+                        <button class="subject-btn" data-subject="math">
+                            <span class="subject-icon">🔢</span>
+                            <span class="subject-name">Toán Học</span>
+                        </button>
+                        <button class="subject-btn" data-subject="science">
+                            <span class="subject-icon">🔬</span>
+                            <span class="subject-name">Khoa Học Tự Nhiên</span>
+                        </button>
+                        <button class="subject-btn" data-subject="english">
+                            <span class="subject-icon">🌍</span>
+                            <span class="subject-name">Tiếng Anh</span>
+                        </button>
+                        <button class="subject-btn" data-subject="history">
+                            <span class="subject-icon">📜</span>
+                            <span class="subject-name">Lịch Sử & Địa Lý</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="wizard-nav">
+                    <button id="back-to-menu-btn" class="secondary-btn">← Quay Lại Menu</button>
                 </div>
             </div>
 
-            <!-- Nhập tên đội -->
-            <div class="team-names-section">
-                <h2>✏️ Đặt Tên Các Đội</h2>
-                <div id="team-names-inputs" class="team-names-grid">
-                    <!-- Các ô input sẽ được render bởi JS -->
+            <!-- BƯỚC 2: Chọn chế độ chơi -->
+            <div class="wizard-content step-2">
+                <div class="team-selection">
+                    <h2>👥 Chọn Chế Độ Chơi</h2>
+                    <div class="team-buttons">
+                        <button class="team-btn solo-btn" data-teams="1">🎯 Solo</button>
+                        <button class="team-btn" data-teams="2">2 Đội</button>
+                        <button class="team-btn" data-teams="3">3 Đội</button>
+                        <button class="team-btn" data-teams="4">4 Đội</button>
+                    </div>
+                </div>
+                <div class="wizard-nav">
+                    <button class="secondary-btn wizard-prev">← Quay lại</button>
                 </div>
             </div>
 
-            <!-- Chọn chế độ game -->
-            <div class="game-mode-selection">
-                <h2>🎮 Chọn Chế Độ Chơi</h2>
-                <div class="game-mode-buttons">
-                    <button class="game-mode-btn active" data-mode="classic">
-                        <span class="gm-icon">📚</span>
-                        <span class="gm-name">Kiến Thức</span>
-                        <span class="gm-desc">Chỉ câu hỏi, không có ô đặc biệt</span>
-                    </button>
-                    <button class="game-mode-btn" data-mode="powerup">
-                        <span class="gm-icon">🎲</span>
-                        <span class="gm-name">May Mắn</span>
-                        <span class="gm-desc">Có ô thưởng và phạt ngẫu nhiên</span>
-                    </button>
+            <!-- BƯỚC 3: Đặt tên đội -->
+            <div class="wizard-content step-3">
+                <div class="team-names-section">
+                    <h2 id="team-names-title">✏️ Đặt Tên Các Đội <span class="optional-label">(tùy chọn)</span></h2>
+                    <div id="team-names-inputs" class="team-names-grid">
+                        <!-- Các ô input sẽ được render bởi JS -->
+                    </div>
+                </div>
+
+                <div class="wizard-nav">
+                    <button class="secondary-btn wizard-prev">← Quay lại</button>
+                    <button class="primary-btn wizard-next">Tiếp tục →</button>
                 </div>
             </div>
 
-            <!-- Nút bắt đầu và quay lại -->
-            <div class="quiz-actions">
-                <button id="start-game-btn" class="start-btn" disabled>
-                    🚀 Bắt Đầu Trò Chơi
-                </button>
-                <button id="back-to-menu-btn" class="secondary-btn">
-                    ← Quay Lại Menu
-                </button>
+            <!-- BƯỚC 4: Chọn kiểu chơi & Bắt đầu -->
+            <div class="wizard-content step-4">
+                <div class="game-mode-selection">
+                    <h2>🎮 Chọn Kiểu Chơi</h2>
+                    <div class="game-mode-buttons">
+                        <button class="game-mode-btn active" data-mode="classic">
+                            <span class="gm-icon">📚</span>
+                            <span class="gm-name">Kiến Thức</span>
+                            <span class="gm-desc">Chỉ câu hỏi, không có ô đặc biệt</span>
+                        </button>
+                        <button class="game-mode-btn" data-mode="powerup">
+                            <span class="gm-icon">🎲</span>
+                            <span class="gm-name">May Mắn</span>
+                            <span class="gm-desc">Có ô thưởng và phạt ngẫu nhiên</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hiển thị lý do nếu chưa đủ điều kiện -->
+                <div id="start-requirements" class="start-requirements hidden">
+                    <!-- Render bởi JS -->
+                </div>
+
+                <div class="wizard-nav">
+                    <button class="secondary-btn wizard-prev">← Quay lại</button>
+                    <button id="start-game-btn" class="start-btn">🚀 Bắt Đầu Trò Chơi</button>
+                </div>
             </div>
         </div>
     </section>
